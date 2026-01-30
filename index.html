@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบส่งมอบสินค้าโรงงาน - Dashboard</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/zort-theme.css">
+    <link rel="stylesheet" href="css/components.css">
+
+    <style>
+        /* Page-specific styles */
+        .banner-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-lg);
+        }
+
+        @media (max-width: 1024px) {
+
+            .banner-grid,
+            .quick-actions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <!-- Sidebar -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-left">
+                    <h1 class="header-title">ภาพรวมระบบ</h1>
+                </div>
+                <div class="header-right">
+                    <div class="user-profile">
+                        <div class="user-avatar" id="userAvatar">U</div>
+                        <div class="user-info">
+                            <div class="user-name" id="userName">ผู้ใช้งาน</div>
+                            <div class="user-role" id="userRole">พนักงานคลังสินค้า</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="logout()">
+                        <span>ออกจากระบบ</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Container -->
+            <div class="content-container">
+                <!-- Slideshow Section -->
+                <div class="slideshow-container" onmouseover="pauseSlideshow()" onmouseout="resumeSlideshow()">
+
+                    <!-- Full-width images with number and caption text -->
+                    <div class="mySlides fade">
+                        <div class="numbertext">1 / 3</div>
+                        <div
+                            style="width:100%; height:300px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border-radius:12px; display:flex; align-items:center; justify-content:center; color:white;">
+                            <div style="text-align:center;">
+                                <h2 style="font-size:2rem; margin-bottom:10px;">📦 SHIPPING POINT</h2>
+                                <p>ตรวจสอบ และจัดส่งสินค้า เชื่อมต่อได้ทันที</p>
+                            </div>
+                        </div>
+                        <div class="text">Banner 1</div>
+                    </div>
+
+                    <div class="mySlides fade">
+                        <div class="numbertext">2 / 3</div>
+                        <div
+                            style="width:100%; height:300px; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); border-radius:12px; display:flex; align-items:center; justify-content:center; color:white;">
+                            <div style="text-align:center;">
+                                <h2 style="font-size:2rem; margin-bottom:10px;">📊 คู่มือการใช้งาน ZORT</h2>
+                                <p>เรียนรู้การใช้งานระบบอย่างมืออาชีพ</p>
+                            </div>
+                        </div>
+                        <div class="text">Banner 2</div>
+                    </div>
+
+                    <div class="mySlides fade">
+                        <div class="numbertext">3 / 3</div>
+                        <div
+                            style="width:100%; height:300px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); border-radius:12px; display:flex; align-items:center; justify-content:center; color:white;">
+                            <div style="text-align:center;">
+                                <h2 style="font-size:2rem; margin-bottom:10px;">💡 New Features</h2>
+                                <p>อัปเดตฟีเจอร์ใหม่ๆ เพื่อการทำงานที่รวดเร็วขึ้น</p>
+                            </div>
+                        </div>
+                        <div class="text">Banner 3</div>
+                    </div>
+
+                    <!-- The dots/circles -->
+                    <div style="text-align:center; margin-top:10px;">
+                        <span class="dot" onclick="currentSlide(1)"></span>
+                        <span class="dot" onclick="currentSlide(2)"></span>
+                        <span class="dot" onclick="currentSlide(3)"></span>
+                    </div>
+                </div>
+
+                <style>
+                    /* Slideshow container */
+                    .slideshow-container {
+                        max-width: 100%;
+                        position: relative;
+                        margin-bottom: var(--spacing-xl);
+                    }
+
+                    /* Hide the images by default */
+                    .mySlides {
+                        display: none;
+                    }
+
+                    /* Caption text */
+                    .text {
+                        color: #f2f2f2;
+                        font-size: 15px;
+                        padding: 8px 12px;
+                        position: absolute;
+                        bottom: 8px;
+                        width: 100%;
+                        text-align: center;
+                    }
+
+                    /* Number text (1/3 etc) */
+                    .numbertext {
+                        color: #f2f2f2;
+                        font-size: 12px;
+                        padding: 8px 12px;
+                        position: absolute;
+                        top: 0;
+                    }
+
+                    /* The dots/bullets/indicators */
+                    .dot {
+                        cursor: pointer;
+                        height: 10px;
+                        width: 10px;
+                        margin: 0 4px;
+                        background-color: #bbb;
+                        border-radius: 50%;
+                        display: inline-block;
+                        transition: background-color 0.6s ease;
+                    }
+
+                    .active,
+                    .dot:hover {
+                        background-color: #717171;
+                    }
+
+                    /* Fading animation */
+                    .fade {
+                        animation-name: fade;
+                        animation-duration: 1.5s;
+                    }
+
+                    @keyframes fade {
+                        from {
+                            opacity: .4
+                        }
+
+                        to {
+                            opacity: 1
+                        }
+                    }
+                </style>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stats-card" onclick="navigateTo('delivery.html?status=pending')">
+                        <div class="stats-icon pending">⏳</div>
+                        <div class="stats-content">
+                            <div class="stats-label">รอตรวจสอบ (Pending)</div>
+                            <div class="stats-value" id="statPending">-</div>
+                        </div>
+                    </div>
+
+                    <div class="stats-card" onclick="navigateTo('delivery.html?status=correction')">
+                        <div class="stats-icon error">🔄</div>
+                        <div class="stats-content">
+                            <div class="stats-label">บิลแก้ไข (RE)</div>
+                            <div class="stats-value" id="statRE">-</div>
+                        </div>
+                    </div>
+
+                    <div class="stats-card" onclick="navigateTo('delivery.html?status=cancelled')">
+                        <div class="stats-icon error">❌</div>
+                        <div class="stats-content">
+                            <div class="stats-label">ยกเลิก/เสียหาย</div>
+                            <div class="stats-value" id="statCancelled">-</div>
+                        </div>
+                    </div>
+
+                    <div class="stats-card" onclick="navigateTo('delivery.html?status=completed')">
+                        <div class="stats-icon success">✅</div>
+                        <div class="stats-content">
+                            <div class="stats-label">สำเร็จทั้งหมด</div>
+                            <div class="stats-value" id="statCompleted">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section Title -->
+                <h2 style="font-size: var(--text-2xl); font-weight: 600; margin-bottom: var(--spacing-lg);">
+                    ทางลัดของคุณ
+                </h2>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions-grid">
+                    <div class="quick-action-card" onclick="navigateTo('create-document.html')">
+                        <div class="quick-action-icon">📝</div>
+                        <h3 class="quick-action-title">สร้างเอกสาร</h3>
+                        <p class="quick-action-desc">สร้างเอกสารส่งมอบสินค้าใหม่</p>
+                    </div>
+
+                    <div class="quick-action-card" onclick="navigateTo('delivery.html')">
+                        <div class="quick-action-icon">🏪</div>
+                        <h3 class="quick-action-title">ตรวจสอบรายการ</h3>
+                        <p class="quick-action-desc">ดูรายการเอกสารทั้งหมด</p>
+                    </div>
+
+                    <div class="quick-action-card" onclick="navigateTo('inspection.html')">
+                        <div class="quick-action-icon">💻</div>
+                        <h3 class="quick-action-title">ตรวจสอบสินค้า</h3>
+                        <p class="quick-action-desc">ตรวจสอบและอนุมัติเอกสาร</p>
+                    </div>
+
+                    <div class="quick-action-card" onclick="alert('ฟีเจอร์กำลังพัฒนา')">
+                        <div class="quick-action-icon">📦</div>
+                        <h3 class="quick-action-title">จัดการสินค้า</h3>
+                        <p class="quick-action-desc">เพิ่ม แก้ไข ลบสินค้า</p>
+                    </div>
+
+                    <div class="quick-action-card" onclick="alert('ฟีเจอร์กำลังพัฒนา')">
+                        <div class="quick-action-icon">📊</div>
+                        <h3 class="quick-action-title">รายงาน</h3>
+                        <p class="quick-action-desc">ดูรายงานสรุปต่างๆ</p>
+                    </div>
+
+                    <div class="quick-action-card" onclick="alert('ฟีเจอร์กำลังพัฒนา')">
+                        <div class="quick-action-icon">🚚</div>
+                        <h3 class="quick-action-title">จัดส่ง</h3>
+                        <p class="quick-action-desc">ติดตามสถานะการจัดส่ง</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/slideshow.js"></script>
+</body>
+
+</html>

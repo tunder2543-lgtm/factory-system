@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ผู้ใช้งาน - ระบบส่งมอบสินค้าโรงงาน</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/zort-theme.css">
+    <link rel="stylesheet" href="css/components.css">
+
+    <style>
+        /* User Management Styles */
+        .users-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .users-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .users-count {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-left: 8px;
+        }
+
+        .users-toolbar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            flex: 1;
+            max-width: 300px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 14px 10px 40px;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .search-box::before {
+            content: '🔍';
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.9rem;
+        }
+
+        .add-user-btn {
+            padding: 10px 20px;
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .add-user-btn:hover {
+            background: #2563eb;
+        }
+
+        /* Table Styles */
+        .users-table {
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .users-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .users-table thead {
+            background: #f8fafc;
+        }
+
+        .users-table th {
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .users-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 0.9rem;
+        }
+
+        .users-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .user-link {
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .user-link:hover {
+            text-decoration: underline;
+        }
+
+        .user-fullname {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #e2e8f0;
+            color: #475569;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .role-badge.role-admin {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .status-inactive {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .btn-edit-user {
+            padding: 6px 14px;
+            background: white;
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            font-size: 0.8rem;
+            color: var(--primary-blue);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-edit-user:hover {
+            background: #f8fafc;
+            border-color: var(--primary-blue);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.2s;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.3s;
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .modal-close:hover {
+            background: #f1f5f9;
+        }
+
+        .modal-body {
+            padding: 24px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .form-label .required {
+            color: #ef4444;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: white;
+            cursor: pointer;
+        }
+
+        .add-role-link {
+            color: var(--primary-blue);
+            font-size: 0.85rem;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 8px;
+        }
+
+        .add-role-link:hover {
+            text-decoration: underline;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .btn-cancel {
+            padding: 10px 20px;
+            background: white;
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .btn-cancel:hover {
+            background: #f8fafc;
+        }
+
+        .btn-submit {
+            padding: 10px 24px;
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-submit:hover {
+            background: #2563eb;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: white;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .pagination-info {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .page-select {
+            padding: 6px 10px;
+            border: 1px solid var(--border-light);
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-left">
+                    <h1 class="header-title">ผู้ใช้งาน</h1>
+                </div>
+                <div class="header-right">
+                    <div class="user-profile">
+                        <div class="user-avatar" id="userAvatar">U</div>
+                        <div class="user-info">
+                            <div class="user-name" id="userName">ผู้ใช้งาน</div>
+                            <div class="user-role" id="userRole">-</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="logout()">
+                        <span>ออกจากระบบ</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Container -->
+            <div class="content-container">
+                <!-- Users Header -->
+                <div class="users-header">
+                    <div>
+                        <span class="users-title">ผู้ใช้งาน</span>
+                        <span class="users-count" id="usersCount">จำนวน 0 รายการ</span>
+                    </div>
+                    <button class="add-user-btn" onclick="openAddUserModal()">+ เพิ่มผู้ใช้งาน</button>
+                </div>
+
+                <!-- Toolbar -->
+                <div class="users-toolbar">
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="ค้นหาผู้ใช้งาน...">
+                    </div>
+                </div>
+
+                <!-- Users Table -->
+                <div class="users-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ชื่อผู้ใช้งาน</th>
+                                <th>วันสร้าง</th>
+                                <th>เข้าล่าสุดเมื่อ</th>
+                                <th>สิทธิ์การใช้งาน</th>
+                                <th>สถานะ</th>
+                                <th>จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                                    กำลังโหลด...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Pagination -->
+                    <div class="pagination">
+                        <div class="pagination-info">
+                            จำนวน <span id="usersTotal">0</span> รายการ | จำนวนที่แสดง <select class="page-select">
+                                <option>20</option>
+                                <option>50</option>
+                                <option>100</option>
+                            </select>
+                        </div>
+                        <div class="pagination-controls">
+                            <button class="page-select">1</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit User Modal -->
+    <div class="modal-overlay" id="addUserModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">เพิ่มผู้ใช้งาน</h2>
+                <button class="modal-close" onclick="closeUserModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="addUserForm">
+                    <div class="form-group">
+                        <label class="form-label">Username <span class="required">*</span></label>
+                        <input type="text" class="form-input" id="usernameInput"
+                            placeholder="ชื่อผู้ใช้สำหรับเข้าสู่ระบบ" required>
+                    </div>
+
+                    <div class="form-group" id="passwordGroup">
+                        <label class="form-label">รหัสผ่าน <span class="required">*</span></label>
+                        <input type="password" class="form-input" id="passwordInput" placeholder="รหัสผ่าน" required>
+                        <div class="form-hint" id="passwordHint"></div>
+                    </div>
+
+                    <div class="form-group" id="confirmPasswordGroup">
+                        <label class="form-label">ยืนยันรหัสผ่าน <span class="required">*</span></label>
+                        <input type="password" class="form-input" id="confirmPasswordInput" placeholder="ยืนยันรหัสผ่าน"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">ชื่อ-นามสกุล <span class="required">*</span></label>
+                        <input type="text" class="form-input" id="fullNameInput" placeholder="ชื่อจริง นามสกุล"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">สิทธิ์การใช้งาน</label>
+                        <select class="form-select" id="userRoleSelect">
+                            <option value="">-- เลือกสิทธิ์ --</option>
+                            <!-- Roles will be loaded dynamically -->
+                        </select>
+                        <a href="roles.html" class="add-role-link">+ เพิ่มสิทธิ์การใช้งาน</a>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeUserModal()">ยกเลิก</button>
+                <button class="btn-submit" id="submitUserBtn">บันทึก</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Immediate Factory01 access check -->
+    <script>
+        // Check immediately if Factory01 trying to access users settings
+        (function() {
+            const sessionData = localStorage.getItem('userSession');
+            if (sessionData) {
+                try {
+                    const session = JSON.parse(sessionData);
+                    if (session && session.user && session.user.Em_username === 'Factory01') {
+                        // Inject styles and show popup immediately
+                        const style = document.createElement('style');
+                        style.textContent = `
+                            body.no-scroll { overflow: hidden; }
+                            .access-denied-overlay {
+                                position: fixed;
+                                inset: 0;
+                                background: rgba(15, 23, 42, 0.8);
+                                backdrop-filter: blur(8px);
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                z-index: 9999;
+                                padding: 20px;
+                                animation: fadeIn 0.3s ease-out;
+                            }
+                            
+                            @keyframes fadeIn {
+                                from { opacity: 0; }
+                                to { opacity: 1; }
+                            }
+                            
+                            @keyframes slideUp {
+                                from { 
+                                    opacity: 0;
+                                    transform: translateY(20px) scale(0.95);
+                                }
+                                to { 
+                                    opacity: 1;
+                                    transform: translateY(0) scale(1);
+                                }
+                            }
+                            
+                            .access-denied-modal {
+                                background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+                                border-radius: 20px;
+                                padding: 40px;
+                                max-width: 460px;
+                                width: 100%;
+                                box-shadow: 
+                                    0 25px 50px -12px rgba(0, 0, 0, 0.25),
+                                    0 0 0 1px rgba(255, 255, 255, 0.1);
+                                text-align: center;
+                                font-family: 'Sarabun', 'Inter', system-ui, sans-serif;
+                                color: #0f172a;
+                                position: relative;
+                                animation: slideUp 0.4s ease-out;
+                            }
+                            
+                            .access-denied-icon {
+                                width: 80px;
+                                height: 80px;
+                                background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+                                border-radius: 50%;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                margin: 0 auto 24px;
+                                font-size: 2.5rem;
+                                box-shadow: 0 10px 25px -5px rgba(251, 191, 36, 0.3);
+                            }
+                            
+                            .access-denied-title {
+                                font-size: 1.5rem;
+                                font-weight: 700;
+                                margin-bottom: 12px;
+                                background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+                                -webkit-background-clip: text;
+                                -webkit-text-fill-color: transparent;
+                                background-clip: text;
+                            }
+                            
+                            .access-denied-message {
+                                font-size: 1.05rem;
+                                color: #64748b;
+                                margin-bottom: 28px;
+                                line-height: 1.6;
+                            }
+                            
+                            .access-denied-btn {
+                                background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+                                color: #fff;
+                                border: none;
+                                border-radius: 12px;
+                                padding: 14px 32px;
+                                font-size: 1rem;
+                                font-weight: 600;
+                                cursor: pointer;
+                                width: 100%;
+                                transition: all 0.3s ease;
+                                box-shadow: 0 10px 25px -8px rgba(37, 99, 235, 0.4);
+                                position: relative;
+                                overflow: hidden;
+                            }
+                            
+                            .access-denied-btn::before {
+                                content: '';
+                                position: absolute;
+                                top: 0;
+                                left: -100%;
+                                width: 100%;
+                                height: 100%;
+                                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+                                transition: left 0.5s;
+                            }
+                            
+                            .access-denied-btn:hover { 
+                                transform: translateY(-2px);
+                                box-shadow: 0 15px 35px -8px rgba(37, 99, 235, 0.5);
+                            }
+                            
+                            .access-denied-btn:hover::before {
+                                left: 100%;
+                            }
+                            
+                            .access-denied-btn:active { 
+                                transform: translateY(0);
+                                box-shadow: 0 8px 20px -8px rgba(37, 99, 235, 0.6);
+                            }
+                        `;
+                        document.head.appendChild(style);
+                        
+                        // Create and show overlay
+                        const overlay = document.createElement('div');
+                        overlay.className = 'access-denied-overlay';
+                        overlay.innerHTML = `
+                            <div class="access-denied-modal">
+                                <div class="access-denied-icon">🔒</div>
+                                <div class="access-denied-title">สิทธิ์การเข้าถึงไม่เพียงพอ</div>
+                                <div class="access-denied-message">ผู้ใช้งาน Factory01 ไม่สามารถเข้าถึงเมนูตั้งค่านี้ได้</div>
+                                <button class="access-denied-btn" id="accessDeniedCloseBtn">
+                                    <span>ย้อนกลับ</span>
+                                </button>
+                            </div>
+                        `;
+                        
+                        document.body.appendChild(overlay);
+                        document.body.classList.add('no-scroll');
+                        
+                        // Hide main content
+                        const mainContent = document.querySelector('.app-container');
+                        if (mainContent) {
+                            mainContent.style.display = 'none';
+                        }
+                        
+                        // Handle close button
+                        const closeBtn = document.getElementById('accessDeniedCloseBtn');
+                        if (closeBtn) {
+                            closeBtn.addEventListener('click', () => {
+                                overlay.style.animation = 'fadeIn 0.3s ease-out reverse';
+                                setTimeout(() => {
+                                    document.body.removeChild(overlay);
+                                    document.body.classList.remove('no-scroll');
+                                    window.location.href = 'index.html';
+                                }, 300);
+                            });
+                        }
+                        
+                        // Handle ESC key
+                        const handleEsc = (e) => {
+                            if (e.key === 'Escape') {
+                                document.removeEventListener('keydown', handleEsc);
+                                overlay.style.animation = 'fadeIn 0.3s ease-out reverse';
+                                setTimeout(() => {
+                                    document.body.removeChild(overlay);
+                                    document.body.classList.remove('no-scroll');
+                                    window.location.href = 'index.html';
+                                }, 300);
+                            }
+                        };
+                        document.addEventListener('keydown', handleEsc);
+                    }
+                } catch (e) {
+                    console.error('Error checking user session:', e);
+                }
+            }
+        })();
+    </script>
+
+    <!-- JavaScript -->
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/users.js"></script>
+</body>
+
+</html>

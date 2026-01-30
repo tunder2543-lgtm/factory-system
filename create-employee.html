@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สร้างรายชื่อพนักงาน - ระบบส่งมอบสินค้าโรงงาน</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Sarabun:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/zort-theme.css">
+    <link rel="stylesheet" href="css/components.css">
+
+    <style>
+        :root {
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-accent: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --shadow-glow: 0 20px 60px rgba(102, 126, 234, 0.3);
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .content-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: calc(100vh - 120px);
+            padding: 40px 20px;
+        }
+
+        .employee-card {
+            width: 100%;
+            max-width: 600px;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 35px;
+            padding: 60px 50px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.08),
+                0 0 0 1px rgba(255, 255, 255, 0.8);
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .employee-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: var(--gradient-primary);
+        }
+
+        .employee-card::after {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 300px;
+            height: 300px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            opacity: 0.05;
+            z-index: 0;
+        }
+
+        .card-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 45px;
+        }
+
+        .icon-container {
+            width: 100px;
+            height: 100px;
+            background: var(--gradient-primary);
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            font-size: 3rem;
+            box-shadow: var(--shadow-glow);
+            animation: float 3s ease-in-out infinite;
+            position: relative;
+        }
+
+        .icon-container::before {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            background: var(--gradient-primary);
+            border-radius: 25px;
+            opacity: 0.3;
+            filter: blur(15px);
+            z-index: -1;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .card-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+        }
+
+        .card-subtitle {
+            color: #64748b;
+            font-size: 1.05rem;
+            font-weight: 500;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .label-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .label-text {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+        }
+
+        .label-badge {
+            background: var(--gradient-accent);
+            color: white;
+            padding: 2px 10px;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        .label-badge.auto {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .id-display-box {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            padding: 20px 25px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .id-display-box:hover {
+            border-color: #667eea;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.1);
+        }
+
+        .id-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .id-label-small {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .id-value {
+            font-family: 'Courier New', monospace;
+            font-size: 1.4rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .id-icon {
+            font-size: 2rem;
+            opacity: 0.3;
+        }
+
+        .input-container {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.3rem;
+            opacity: 0.4;
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .custom-input,
+        .custom-select {
+            width: 100%;
+            padding: 18px 20px 18px 55px;
+            border: 2px solid #e2e8f0;
+            border-radius: 18px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        .custom-select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 20px center;
+            padding-right: 50px;
+        }
+
+        .custom-input:focus,
+        .custom-select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: #ffffff;
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .custom-input::placeholder {
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        .btn-submit-employee {
+            width: 100%;
+            padding: 20px;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: 18px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 35px;
+            box-shadow: var(--shadow-glow);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit-employee::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-submit-employee:hover::before {
+            left: 100%;
+        }
+
+        .btn-submit-employee:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 25px 70px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-submit-employee:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .btn-icon {
+            font-size: 1.3rem;
+        }
+
+        .spinner {
+            display: none;
+            width: 22px;
+            height: 22px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .success-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            z-index: 100;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border-radius: 35px;
+            animation: fadeIn 0.5s ease;
+            color: white;
+            padding: 40px;
+        }
+
+        .success-icon {
+            font-size: 6rem;
+            margin-bottom: 25px;
+            animation: bounceIn 0.6s ease;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .success-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .success-text {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        .success-details {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 15px 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+
+        .btn-reset {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 14px 35px;
+            border-radius: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-reset:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .char-counter {
+            text-align: right;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        .char-counter.warning {
+            color: #f59e0b;
+        }
+
+        @media (max-width: 768px) {
+            .employee-card {
+                padding: 40px 30px;
+            }
+
+            .card-title {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <div id="sidebar-container"></div>
+
+        <main class="main-content">
+            <header class="main-header">
+                <div class="header-left">
+                    <h1 class="header-title">การจัดการพนักงาน</h1>
+                </div>
+                <div class="header-right">
+                    <div class="user-profile">
+                        <div class="user-avatar" id="userAvatar">U</div>
+                        <div class="user-info">
+                            <div class="user-name" id="userName">ผู้ใช้งาน</div>
+                            <div class="user-role" id="userRole">-</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="logout()">
+                        <span>ออกจากระบบ</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="content-container">
+                <div class="employee-card">
+                    <!-- Success Overlay -->
+                    <div class="success-overlay" id="successOverlay">
+                        <div class="success-icon">✨</div>
+                        <h2 class="success-title">บันทึกสำเร็จ!</h2>
+                        <p class="success-text">พนักงานถูกเพิ่มเข้าสู่ระบบเรียบร้อยแล้ว</p>
+                        <div class="success-details" id="successDetails"></div>
+                        <button class="btn-reset" onclick="resetFormState()">
+                            ➕ เพิ่มพนักงานคนต่อไป
+                        </button>
+                    </div>
+
+                    <div class="card-content">
+                        <div class="card-header">
+                            <div class="icon-container">👨‍💼</div>
+                            <h2 class="card-title">ลงทะเบียนพนักงานใหม่</h2>
+                            <p class="card-subtitle">กรอกข้อมูลเพื่อเพิ่มพนักงานเข้าสู่ระบบ</p>
+                        </div>
+
+                        <form id="employeeRegisterForm">
+                            <!-- Employee ID (Auto) -->
+                            <div class="form-group">
+                                <div class="label-wrapper">
+                                    <span class="label-text">รหัสพนักงาน</span>
+                                    <span class="label-badge auto">AUTO</span>
+                                </div>
+                                <div class="id-display-box">
+                                    <div class="id-info">
+                                        <span class="id-label-small">Employee ID</span>
+                                        <span class="id-value" id="displayEmpId">EMP-####</span>
+                                    </div>
+                                    <div class="id-icon">🎫</div>
+                                </div>
+                            </div>
+
+                            <!-- Employee Name -->
+                            <div class="form-group">
+                                <div class="label-wrapper">
+                                    <span class="label-text">ชื่อ-นามสกุล</span>
+                                    <span class="label-badge">Required</span>
+                                </div>
+                                <div class="input-container">
+                                    <input type="text" id="empName" class="custom-input"
+                                        placeholder="ตัวอย่าง: สมชาย ใจดี" maxlength="100" required>
+                                    <div class="input-icon">👤</div>
+                                </div>
+                                <div class="char-counter" id="charCounter">0 / 100</div>
+                            </div>
+
+                            <!-- Factory Department -->
+                            <div class="form-group">
+                                <div class="label-wrapper">
+                                    <span class="label-text">แผนก</span>
+                                    <span class="label-badge">Required</span>
+                                </div>
+                                <div class="input-container">
+                                    <select id="empFactory" class="custom-select" required>
+                                        <option value="">-- เลือกแผนก --</option>
+                                        <option value="โรงงาน">โรงงาน</option>
+                                        <option value="ผลิต">ผลิต</option>
+                                        <option value="คลังสินค้า">คลังสินค้า</option>
+                                    </select>
+                                    <div class="input-icon">🏭</div>
+                                </div>
+                            </div>
+
+                            <!-- Position -->
+                            <div class="form-group">
+                                <div class="label-wrapper">
+                                    <span class="label-text">ตำแหน่ง</span>
+                                </div>
+                                <div class="input-container">
+                                    <input type="text" id="empPosition" class="custom-input"
+                                        placeholder="เช่น พนักงานทั่วไป, หัวหน้าแผนก">
+                                    <div class="input-icon">💼</div>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <button type="submit" class="btn-submit-employee" id="submitBtn">
+                                <span class="btn-icon" id="btnIcon">✅</span>
+                                <span id="btnText">ลงทะเบียนพนักงาน</span>
+                                <div class="spinner" id="btnLoader"></div>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script>
+        // ========================================
+        // Factory01 Access Check (Immediate)
+        // ========================================
+        (function checkFactory01Access() {
+            const sessionData = localStorage.getItem('userSession');
+            if (sessionData) {
+                try {
+                    const session = JSON.parse(sessionData);
+                    if (session && session.user && session.user.Em_username === 'Factory01') {
+                        if (typeof showAccessDeniedOverlay === 'function') {
+                            showAccessDeniedOverlay('ผู้ใช้งาน Factory01 ไม่สามารถเข้าถึงหน้านี้ได้');
+                        } else {
+                            alert('🔒 ผู้ใช้งาน Factory01 ไม่สามารถเข้าถึงหน้านี้ได้');
+                            window.location.href = 'index.html';
+                        }
+                    }
+                } catch (e) {
+                    console.error('Error checking user session:', e);
+                }
+            }
+        })();
+
+        // ========================================
+        // Helper Functions
+        // ========================================
+
+        function generateId() {
+            const random = Math.floor(1000 + Math.random() * 9000);
+            const id = 'EMP-' + random;
+            document.getElementById('displayEmpId').textContent = id;
+            return id;
+        }
+
+        function resetFormState() {
+            document.getElementById('successOverlay').style.display = 'none';
+            document.getElementById('employeeRegisterForm').reset();
+            document.getElementById('charCounter').textContent = '0 / 100';
+            document.getElementById('charCounter').classList.remove('warning');
+            generateId();
+        }
+
+        function updateCharCounter() {
+            const input = document.getElementById('empName');
+            const counter = document.getElementById('charCounter');
+            const length = input.value.length;
+            counter.textContent = `${length} / 100`;
+            if (length > 80) {
+                counter.classList.add('warning');
+            } else {
+                counter.classList.remove('warning');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            let container = document.getElementById('toastContainer');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'toastContainer';
+                container.className = 'toast-container';
+                document.body.appendChild(container);
+            }
+
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            const icons = { 'success': '✅', 'error': '❌', 'warning': '⚠️', 'info': 'ℹ️' };
+            const icon = icons[type] || icons['info'];
+
+            toast.innerHTML = `
+                <div class="toast-icon">${icon}</div>
+                <div class="toast-message">${message}</div>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('fade-out');
+                setTimeout(() => {
+                    if (toast.parentElement) container.removeChild(toast);
+                }, 300);
+            }, 5000);
+        }
+
+        // ========================================
+        // Database Functions
+        // ========================================
+
+        async function saveEmployeeToDatabase(employeeData) {
+            if (!supabaseClient) {
+                throw new Error('Supabase not initialized');
+            }
+
+            const { data, error } = await supabaseClient
+                .from('employees')
+                .insert([employeeData])
+                .select()
+                .single();
+
+            if (error) {
+                console.error('Supabase error:', error);
+                throw error;
+            }
+
+            return data;
+        }
+
+        async function checkEmployeeCodeExists(code) {
+            if (!supabaseClient) return false;
+
+            const { data, error } = await supabaseClient
+                .from('employees')
+                .select('employee_code')
+                .eq('employee_code', code)
+                .single();
+
+            return !error && data !== null;
+        }
+
+        async function generateUniqueEmployeeCode() {
+            let code;
+            let exists = true;
+            let attempts = 0;
+
+            while (exists && attempts < 10) {
+                const random = Math.floor(1000 + Math.random() * 9000);
+                code = 'EMP-' + random;
+                exists = await checkEmployeeCodeExists(code);
+                attempts++;
+            }
+
+            return code;
+        }
+
+        // ========================================
+        // Main Initialization
+        // ========================================
+        document.addEventListener('DOMContentLoaded', async function () {
+            const uniqueCode = await generateUniqueEmployeeCode();
+            document.getElementById('displayEmpId').textContent = uniqueCode;
+
+            const form = document.getElementById('employeeRegisterForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            const btnIcon = document.getElementById('btnIcon');
+            const btnLoader = document.getElementById('btnLoader');
+            const successOverlay = document.getElementById('successOverlay');
+            const successDetails = document.getElementById('successDetails');
+            const nameInput = document.getElementById('empName');
+
+            nameInput.addEventListener('input', updateCharCounter);
+
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+
+                const employeeCode = document.getElementById('displayEmpId').textContent;
+                const employeeName = nameInput.value.trim();
+                const factory = document.getElementById('empFactory').value;
+                const position = document.getElementById('empPosition').value.trim();
+
+                if (!employeeName) {
+                    showToast('กรุณากรอกชื่อ-นามสกุล', 'warning');
+                    return;
+                }
+
+                if (!factory) {
+                    showToast('กรุณาเลือกแผนก', 'warning');
+                    return;
+                }
+
+                // PIN Code Verification
+                const pinCode = prompt('🔐 กรุณากรอกรหัส PIN เพื่อยืนยันการลงทะเบียน:');
+                if (pinCode === null) return;
+                if (pinCode !== '5044') {
+                    showToast('รหัส PIN ไม่ถูกต้อง กรุณาลองใหม่', 'error');
+                    return;
+                }
+
+                // Start Loading
+                submitBtn.disabled = true;
+                btnText.textContent = 'กำลังบันทึก...';
+                btnIcon.style.display = 'none';
+                btnLoader.style.display = 'block';
+
+                try {
+                    const session = getSession();
+                    const createdBy = session?.user?.id || null;
+
+                    const employeeData = {
+                        employee_code: employeeCode,
+                        employee_name: employeeName,
+                        department: factory,  // ใช้ department เก็บแผนกโรงงาน
+                        position: position || null,
+                        status: 'active',
+                        created_by: createdBy
+                    };
+
+                    const savedEmployee = await saveEmployeeToDatabase(employeeData);
+
+                    console.log('✅ Employee saved:', savedEmployee);
+
+                    successDetails.innerHTML = `
+                        <strong>รหัส:</strong> ${savedEmployee.employee_code}<br>
+                        <strong>ชื่อ:</strong> ${savedEmployee.employee_name}<br>
+                        <strong>แผนก:</strong> ${savedEmployee.department || '-'}
+                    `;
+                    successOverlay.style.display = 'flex';
+
+                    showToast('บันทึกข้อมูลพนักงานสำเร็จ!', 'success');
+
+                } catch (error) {
+                    console.error('Error saving employee:', error);
+
+                    if (error.code === '23505') {
+                        showToast('รหัสพนักงานซ้ำ กรุณาลองใหม่', 'error');
+                        generateId();
+                    } else {
+                        showToast('เกิดข้อผิดพลาด: ' + (error.message || 'ไม่สามารถบันทึกข้อมูลได้'), 'error');
+                    }
+                } finally {
+                    submitBtn.disabled = false;
+                    btnText.textContent = 'ลงทะเบียนพนักงาน';
+                    btnIcon.style.display = 'inline';
+                    btnLoader.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

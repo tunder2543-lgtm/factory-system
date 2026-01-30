@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <title>เอกสารส่งมอบสินค้า</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Supabase & App Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script> <!-- Optional if auth needed check -->
+    <script src="js/print_document.js"></script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            color: #1a1a1a;
+        }
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 15mm;
+            }
+
+            .no-print {
+                display: none;
+            }
+
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .content-box {
+                border: none !important;
+                box-shadow: none !important;
+            }
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: #334155;
+            font-weight: 600;
+        }
+
+        td,
+        th {
+            border: 0.5px solid #e2e8f0;
+            padding: 6px 8px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 p-6">
+
+    <div class="max-w-[210mm] mx-auto bg-white p-[20mm] shadow-lg content-box min-h-[297mm] flex flex-col">
+
+        <div class="flex justify-between items-start border-b-2 border-slate-800 pb-4 mb-6">
+            <div class="w-2/3">
+                <h1 class="text-xl font-bold text-slate-900 uppercase tracking-tight" id="companyName">บริษัท
+                    [ชื่อบริษัทของคุณ] จำกัด</h1>
+                <p class="text-[12px] text-slate-600 mt-1 leading-relaxed" id="companyAddress">
+                    [ที่อยู่: ...]<br>
+                    โทร: ... | เลขประจำตัวผู้เสียภาษี: ...
+                </p>
+            </div>
+            <div class="w-1/3 flex justify-end">
+                <div id="companyLogo"
+                    class="w-24 h-24 border flex items-center justify-center text-[10px] text-gray-400 font-bold uppercase border-slate-200">
+                    LOGO
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mb-6">
+            <h2 class="text-lg font-bold underline decoration-1 underline-offset-4">ใบรายละเอียดการส่งมอบสินค้า</h2>
+            <p class="text-sm font-semibold text-slate-500 mt-1">(PRODUCT DELIVERY DETAILS)</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-y-2 gap-x-12 mb-6 text-[13px] border p-4 rounded-sm bg-slate-50/50">
+            <div class="space-y-1.5 italic font-bold text-blue-900">
+                <div class="flex justify-between"><span class="text-slate-500 font-normal italic">เลขที่เอกสาร:</span>
+                    <span id="docNumber">-</span>
+                </div>
+                <div class="flex justify-between"><span class="text-slate-500 font-normal italic">ประเภทเอกสาร:</span>
+                    <span id="docType">-</span>
+                </div>
+                <div class="flex justify-between"><span class="text-slate-500 font-normal italic">วันที่:</span> <span
+                        id="docDate">-</span></div>
+            </div>
+            <div class="space-y-1.5 italic font-bold text-blue-900">
+                <div class="flex justify-between"><span
+                        class="text-slate-500 font-normal italic">ผู้สร้าง/ผู้ยืนยัน:</span> <span
+                        id="creatorName">-</span></div>
+                <div class="flex justify-between"><span class="text-slate-500 font-normal italic">ชื่อผู้รับ:</span>
+                    <span id="receiverName">-</span>
+                </div>
+                <div class="flex justify-between"><span class="text-slate-500 font-normal italic">เวลายืนยัน:</span>
+                    <span id="approvedTime">-</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex-grow">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="w-10">#</th>
+                        <th class="text-left w-32">รหัสสินค้า</th>
+                        <th class="text-left">ชื่อรายละเอียดสินค้า</th>
+                        <th class="w-20">จำนวน</th>
+                        <th class="w-24">พนักงาน</th>
+                        <th class="w-14">ผ่าน</th>
+                        <th class="w-14">แก้ไข</th>
+                        <th class="w-14">เสีย</th>
+                        <th class="text-left w-24">หมายเหตุ</th>
+                    </tr>
+                </thead>
+                <tbody id="itemsTableBody">
+                    <!-- JS will populate -->
+                    <tr>
+                        <td colspan="9" class="text-center py-4 text-gray-400">กำลังโหลดข้อมูล...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-8 border-t-2 border-slate-100 pt-6">
+            <div class="flex justify-between">
+                <div class="w-1/2">
+                    <div class="grid grid-cols-2 gap-1 text-[13px]">
+                        <div class="text-slate-500 italic font-bold text-blue-900">จำนวนที่ส่งทั้งหมด:</div>
+                        <div class="text-right font-bold italic font-bold text-blue-900" id="summaryTotalSent">-</div>
+                        <div class="text-slate-500 italic font-bold text-blue-900">ผ่านทั้งหมด:</div>
+                        <div class="text-right text-green-700 font-bold italic font-bold text-blue-900"
+                            id="summaryTotalPassed">-</div>
+                        <div class="text-slate-500 italic font-bold text-blue-900">ส่งแก้ไข/เสียหาย:</div>
+                        <div class="text-right text-red-600 font-bold italic font-bold text-blue-900"
+                            id="summaryCorrectionDamaged">- / -</div>
+                        <div
+                            class="text-slate-800 font-bold border-t mt-1 pt-1 italic font-bold text-blue-900 uppercase tracking-tight">
+                            รวมตรวจสอบแล้ว:</div>
+                        <div class="text-right font-bold border-t mt-1 pt-1 text-lg italic font-bold text-blue-900"
+                            id="summaryGrandTotal">-</div>
+                    </div>
+                </div>
+
+                <div class="w-[45%] grid grid-cols-1 gap-6">
+                    <!-- ผู้จัดทำ -->
+                    <div class="text-center border-b border-slate-300 pb-1 cursor-pointer hover:bg-slate-50 relative group"
+                        onclick="openSignatureModal('creator')" title="คลิกเพื่อเซ็นชื่อ">
+                        <div class="h-12 flex items-end justify-center pb-1" id="sig-creator-area">
+                            <p class="text-[13px] font-bold italic font-bold text-blue-900 tracking-wide"
+                                id="footerCreator">( __________________________ )</p>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1 uppercase tracking-tighter italic">ผู้จัดทำ (Creator)
+                            / <span id="footerDate">วันที่: ____/____/____</span></p>
+                        <div
+                            class="absolute top-0 right-0 p-1 opacity-0 group-hover:opacity-100 no-print text-xs text-blue-500">
+                            ✎</div>
+                    </div>
+
+                    <!-- ผู้รับรอง -->
+                    <div class="text-center border-b border-slate-300 pb-1 cursor-pointer hover:bg-slate-50 relative group"
+                        onclick="openSignatureModal('approver')" title="คลิกเพื่อเซ็นชื่อ">
+                        <div class="h-12 flex items-end justify-center pb-1" id="sig-approver-area">
+                            <p class="text-[13px] font-bold italic font-bold text-blue-900 tracking-wide"
+                                id="footerApprover">( __________________________ )</p>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1 uppercase tracking-tighter italic">ผู้รับรอง
+                            (Authorized Signature)</p>
+                        <div
+                            class="absolute top-0 right-0 p-1 opacity-0 group-hover:opacity-100 no-print text-xs text-blue-500">
+                            ✎</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div
+            class="mt-auto pt-10 text-center text-[10px] text-slate-400 italic font-bold text-blue-900 italic no-print">
+            เอกสารฉบับนี้สร้างขึ้นโดยระบบอัตโนมัติ ไม่ต้องมีตราประทับหากมีการยืนยันผ่านระบบอิเล็กทรอนิกส์
+        </div>
+    </div>
+
+    <!-- Signature Modal -->
+    <div id="sig-modal"
+        class="fixed inset-0 bg-black/60 hidden flex items-center justify-center no-print z-50 backdrop-blur-sm">
+        <div class="bg-white p-6 rounded-xl shadow-2xl w-[90%] max-w-[500px] transform scale-100 transition-all">
+            <h3 class="text-xl font-bold mb-4 text-slate-800 flex items-center gap-2">
+                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z">
+                    </path>
+                </svg>
+                ลงลายมือชื่อออนไลน์
+            </h3>
+
+            <div class="relative">
+                <canvas id="signature-pad" width="450" height="220"
+                    class="border-2 border-dashed border-gray-300 bg-slate-50 rounded-lg cursor-crosshair w-full h-[220px] touch-none"></canvas>
+                <div class="absolute bottom-2 right-2 text-[10px] text-gray-400 pointer-events-none">เซ็นภายในกรอบ</div>
+            </div>
+
+            <div class="flex gap-3 mt-6 justify-end">
+                <button onclick="clearCanvas()"
+                    class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">ล้างค่า</button>
+                <button onclick="closeSignatureModal()"
+                    class="px-4 py-2 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition border border-transparent hover:border-red-100">ยกเลิก</button>
+                <button onclick="saveSignature()"
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg text-sm font-medium shadow-md transition transform hover:scale-105">ตกลง</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Actions -->
+    <div class="fixed bottom-6 right-6 no-print flex flex-col gap-3 items-end">
+
+        <div class="relative">
+            <button id="sig-menu-btn" onclick="toggleSignatureMenu()"
+                class="bg-white text-slate-700 p-3 rounded-full shadow-lg hover:bg-slate-50 transition border border-slate-200">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z">
+                    </path>
+                </svg>
+            </button>
+            <div id="sig-menu"
+                class="absolute bottom-full right-0 mb-2 w-40 bg-white rounded-lg shadow-xl py-1 hidden text-sm border border-slate-100 origin-bottom-right transition-all transform scale-100 opacity-100">
+                <button onclick="openSignatureModal('creator'); toggleSignatureMenu()"
+                    class="block w-full text-left px-4 py-2 hover:bg-blue-50 text-slate-700 border-b border-slate-50">เซ็นชื่อผู้จัดทำ</button>
+                <button onclick="openSignatureModal('approver'); toggleSignatureMenu()"
+                    class="block w-full text-left px-4 py-2 hover:bg-blue-50 text-slate-700">เซ็นชื่อผู้รับรอง</button>
+            </div>
+        </div>
+
+        <button onclick="window.print()"
+            class="bg-slate-800 text-white px-6 py-3 rounded-full shadow-xl hover:bg-slate-700 transition flex items-center gap-2 font-semibold">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                    d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Print PDF
+        </button>
+    </div>
+
+</body>
+
+</html>

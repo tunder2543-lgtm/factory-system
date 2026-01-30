@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>SHA-256 Hash Generator</title>
+</head>
+
+<body>
+    <h1>SHA-256 Hash Generator</h1>
+    <script>
+        async function hashPassword(password) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(password);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            return hashHex;
+        }
+
+        // Generate hashes for all passwords
+        async function generateHashes() {
+            const passwords = [
+                '12676',
+                '1267600',
+                'password123',
+                'Santhiti2676',
+                'Tik5044'
+            ];
+
+            console.log('=== SHA-256 Hashes ===');
+            for (const pwd of passwords) {
+                const hash = await hashPassword(pwd);
+                console.log(`Password: "${pwd}"`);
+                console.log(`Hash: ${hash}`);
+                console.log('---');
+            }
+        }
+
+        generateHashes();
+    </script>
+</body>
+
+</html>

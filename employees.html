@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รายชื่อพนักงาน - ระบบส่งมอบสินค้าโรงงาน</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Sarabun:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/zort-theme.css">
+    <link rel="stylesheet" href="css/components.css">
+
+    <style>
+        :root {
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-accent: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --shadow-glow: 0 20px 60px rgba(102, 126, 234, 0.3);
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .employee-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(255, 255, 255, 0.5);
+            min-height: 600px;
+        }
+
+        /* Search & Filter Bar */
+        .filter-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 20px 12px 50px;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 1.2rem;
+        }
+
+        /* Table Styles */
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 15px;
+        }
+
+        .custom-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .custom-table th {
+            text-align: left;
+            padding: 18px;
+            background: #f1f5f9;
+            color: #475569;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .custom-table td {
+            padding: 18px;
+            vertical-align: middle;
+            border-bottom: 1px solid #f1f5f9;
+            color: #1e293b;
+            font-size: 1rem;
+        }
+
+        .custom-table tr:hover td {
+            background: #f8fafc;
+        }
+
+        /* Cell Content Styles */
+        .emp-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .emp-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .emp-info h4 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .emp-info span {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-inactive {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        .btn-view {
+            padding: 8px 16px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            color: #475569;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-view:hover {
+            border-color: #667eea;
+            color: #667eea;
+            background: #f8fafc;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 25px;
+            padding: 40px;
+            position: relative;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #f1f5f9;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .modal-avatar-lg {
+            width: 100px;
+            height: 100px;
+            background: var(--gradient-primary);
+            color: white;
+            font-size: 2.5rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-weight: 700;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            color: #0f172a;
+            text-align: right;
+        }
+
+        .loading-state {
+            text-align: center;
+            padding: 50px;
+            color: #64748b;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            color: #94a3b8;
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <div id="sidebar-container"></div>
+
+        <main class="main-content">
+            <header class="main-header">
+                <div class="header-left">
+                    <h1 class="header-title">รายชื่อพนักงาน</h1>
+                </div>
+                <div class="header-right">
+                    <div class="user-profile">
+                        <div class="user-avatar" id="userAvatar">U</div>
+                        <div class="user-info">
+                            <div class="user-name" id="userName">ผู้ใช้งาน</div>
+                            <div class="user-role" id="userRole">-</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="logout()">
+                        <span>ออกจากระบบ</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="content-header">
+                <div>
+                    <h2 class="page-title">บุคลากรทั้งหมด</h2>
+                    <p style="color: #64748b; margin-top: 5px;">จัดการและตรวจสอบรายชื่อพนักงานในระบบ</p>
+                </div>
+                <a href="create-employee.html" class="btn-view"
+                    style="background: var(--gradient-primary); color: white; border: none; padding: 12px 25px;">
+                    ➕ เพิ่มพนักงานใหม่
+                </a>
+            </div>
+
+            <div class="employee-container">
+                <div class="filter-bar">
+                    <div class="search-box">
+                        <i class="search-icon">🔍</i>
+                        <input type="text" id="searchInput" class="search-input"
+                            placeholder="ค้นหาชื่อ, รหัส, หรือแผนก...">
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>พนักงาน</th>
+                                <th>รหัส (ID)</th>
+                                <th>ตำแหน่ง</th>
+                                <th>แผนก</th>
+                                <th>สถานะ</th>
+                                <th>จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeeTableBody">
+                            <tr>
+                                <td colspan="6" class="loading-state">
+                                    <div class="spinner"
+                                        style="display: inline-block; border-color: #667eea; border-left-color: transparent;">
+                                    </div>
+                                    กำลังโหลดข้อมูล...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Employee Detail Modal -->
+    <div class="modal-overlay" id="employeeModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <div class="modal-header">
+                <div class="modal-avatar-lg" id="modalAvatar">A</div>
+                <h3 style="font-size: 1.5rem; margin-bottom: 5px;" id="modalName">ชื่อ-นามสกุล</h3>
+                <span class="status-badge status-active" id="modalStatus">Active</span>
+            </div>
+            <div class="modal-body">
+                <div class="detail-row">
+                    <span class="detail-label">รหัสพนักงาน</span>
+                    <span class="detail-value" id="modalId">EMP-XXXX</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">แผนก</span>
+                    <span class="detail-value" id="modalDept">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">ตำแหน่ง</span>
+                    <span class="detail-value" id="modalPos">-</span>
+                </div>
+                <!-- 
+                <div class="detail-row">
+                    <span class="detail-label">เบอร์โทรศัพท์</span>
+                    <span class="detail-value" id="modalPhone">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">อีเมล</span>
+                    <span class="detail-value" id="modalEmail">-</span>
+                </div>
+                -->
+                <div class="detail-row">
+                    <span class="detail-label">วันที่ลงทะเบียน</span>
+                    <span class="detail-value" id="modalDate">-</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script>
+        let allEmployees = [];
+
+        async function fetchEmployees() {
+            if (!supabaseClient) return;
+
+            const { data, error } = await supabaseClient
+                .from('employees')
+                .select('*')
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                console.error('Error fetching employees:', error);
+                document.getElementById('employeeTableBody').innerHTML = `
+                    <tr><td colspan="6" class="empty-state">เกิดข้อผิดพลาดในการโหลดข้อมูล</td></tr>
+                `;
+                return;
+            }
+
+            allEmployees = data;
+            renderEmployees(data);
+        }
+
+        function renderEmployees(employees) {
+            const tbody = document.getElementById('employeeTableBody');
+
+            if (!employees || employees.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <div class="empty-icon">📁</div>
+                            ไม่พบข้อมูลพนักงาน
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = employees.map(emp => {
+                const initial = emp.employee_name ? emp.employee_name.charAt(0).toUpperCase() : '?';
+                const createdDate = new Date(emp.created_at).toLocaleDateString('th-TH');
+
+                return `
+                    <tr onclick="openEmployeeModal('${emp.id}')" style="cursor: pointer;">
+                        <td>
+                            <div class="emp-profile">
+                                <div class="emp-avatar">${initial}</div>
+                                <div class="emp-info">
+                                    <h4>${emp.employee_name}</h4>
+                                    <span>${emp.employee_code}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span style="font-family: monospace; font-weight: 600; color: #667eea;">${emp.employee_code}</span></td>
+                        <td>${emp.position || '-'}</td>
+                        <td>
+                            <span style="background: #f1f5f9; padding: 4px 10px; border-radius: 8px; font-size: 0.9rem;">
+                                ${emp.department || '-'}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="status-badge ${emp.status === 'active' ? 'status-active' : 'status-inactive'}">
+                                ${emp.status === 'active' ? '● ใช้งานอยู่' : '● ไม่ใช้งาน'}
+                            </span>
+                        </td>
+                        <td>
+                            <button class="btn-view" onclick="event.stopPropagation(); openEmployeeModal('${emp.id}')">
+                                📄 ดูข้อมูล
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openEmployeeModal(id) {
+            const emp = allEmployees.find(e => e.id === id);
+            if (!emp) return;
+
+            document.getElementById('modalName').textContent = emp.employee_name;
+            document.getElementById('modalAvatar').textContent = emp.employee_name.charAt(0).toUpperCase();
+            document.getElementById('modalId').textContent = emp.employee_code;
+            document.getElementById('modalDept').textContent = emp.department || '-';
+            document.getElementById('modalPos').textContent = emp.position || '-';
+            // document.getElementById('modalPhone').textContent = emp.phone || '-';
+            // document.getElementById('modalEmail').textContent = emp.email || '-';
+            document.getElementById('modalDate').textContent = new Date(emp.created_at).toLocaleDateString('th-TH', {
+                year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+
+            document.getElementById('employeeModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('employeeModal').classList.remove('active');
+        }
+
+        // Search Functionality
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = allEmployees.filter(emp =>
+                (emp.employee_name && emp.employee_name.toLowerCase().includes(term)) ||
+                (emp.employee_code && emp.employee_code.toLowerCase().includes(term)) ||
+                (emp.department && emp.department.toLowerCase().includes(term)) ||
+                (emp.position && emp.position.toLowerCase().includes(term))
+            );
+            renderEmployees(filtered);
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', fetchEmployees);
+
+        // Close modal on outside click
+        document.getElementById('employeeModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('employeeModal')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+
+</html>

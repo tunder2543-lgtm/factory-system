@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ข้อมูลบริษัท/ร้านค้า - ระบบส่งมอบสินค้าโรงงาน</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/zort-theme.css">
+    <link rel="stylesheet" href="css/components.css">
+
+    <style>
+        /* Page Layout */
+        .company-layout {
+            display: flex;
+            gap: 0;
+            min-height: calc(100vh - 100px);
+        }
+
+        /* Left Sidebar Menu */
+        .company-sidebar {
+            width: 220px;
+            background: var(--primary-blue);
+            padding: 0;
+            flex-shrink: 0;
+        }
+
+        .company-sidebar-title {
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 16px 20px;
+            background: rgba(0, 0, 0, 0.1);
+            margin: 0;
+        }
+
+        .company-menu {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .company-menu-item {
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .company-menu-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .company-menu-item.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border-left-color: white;
+            font-weight: 500;
+        }
+
+        .company-menu-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 8px 0;
+        }
+
+        /* Content Area */
+        .company-content {
+            flex: 1;
+            padding: 24px 32px;
+            background: #f8fafc;
+        }
+
+        .company-tab-header {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        /* Form Section */
+        .company-section {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .company-section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+        }
+
+        .company-section-title .icon {
+            width: 28px;
+            height: 28px;
+            background: #e0f2fe;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        /* Form Grid */
+        .company-form-grid {
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            gap: 16px 24px;
+            align-items: start;
+        }
+
+        .company-form-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            padding-top: 8px;
+        }
+
+        .company-form-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background: #f8fafc;
+        }
+
+        .company-form-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            background: white;
+        }
+
+        .company-form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* Logo Section */
+        .company-logo-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 8px;
+            min-width: 200px;
+        }
+
+        .company-logo-preview {
+            width: 120px;
+            height: 120px;
+            border: 2px dashed var(--border-medium);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            background: white;
+            overflow: hidden;
+        }
+
+        .company-logo-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .company-logo-placeholder {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        .company-logo-upload-btn {
+            padding: 8px 16px;
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .company-logo-upload-btn:hover {
+            background: #2563eb;
+        }
+
+        /* Two Column Layout for Form + Logo */
+        .company-form-with-logo {
+            display: flex;
+            gap: 40px;
+        }
+
+        .company-form-main {
+            flex: 1;
+        }
+
+        /* Save Button */
+        .company-save-btn {
+            padding: 12px 32px;
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .company-save-btn:hover {
+            background: #2563eb;
+        }
+
+        /* English Label */
+        .label-english {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-left">
+                    <h1 class="header-title">ข้อมูลบริษัท/ร้านค้า</h1>
+                </div>
+                <div class="header-right">
+                    <div class="user-profile">
+                        <div class="user-avatar" id="userAvatar">U</div>
+                        <div class="user-info">
+                            <div class="user-name" id="userName">ผู้ใช้งาน</div>
+                            <div class="user-role" id="userRole">พนักงานคลังสินค้า</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="logout()">
+                        <span>ออกจากระบบ</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Container -->
+            <div class="content-container">
+                <div class="company-layout">
+                    <!-- Left Sidebar Menu -->
+                    <div class="company-sidebar">
+                        <div class="company-sidebar-title">บริษัท / ร้านค้า</div>
+                        <ul class="company-menu">
+                            <li class="company-menu-item active" onclick="showSection('company-info')">
+                                ตั้งค่าในระบบ
+                            </li>
+                            <li class="company-menu-item" onclick="showSection('document-receive')">
+                                ตั้งค่าออกเอกสาร
+                            </li>
+                            <li class="company-menu-item" onclick="showSection('document-sales')">
+                                ตั้งค่าออกเอกสารขาย
+                            </li>
+                            <li class="company-menu-item" onclick="showSection('sms')">
+                                ตัวชื่อ SMS
+                            </li>
+                            <li class="company-menu-item" onclick="showSection('evaluation')">
+                                ตั้งค่าการประเมิน
+                            </li>
+                            <li class="company-menu-item" onclick="showSection('inspection')">
+                                ตั้งค่าการตรวจสอบสินค้า
+                            </li>
+                            <div class="company-menu-divider"></div>
+                            <li class="company-menu-item" onclick="showSection('export-template')">
+                                Export Template
+                            </li>
+                            <li class="company-menu-item" onclick="showSection('tracking')">
+                                Tracking & Analytics
+                            </li>
+                            <li class="company-menu-item" onclick="showSection('storage-method')">
+                                วิธีเก็บข้อมูลสินค้า
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Content Area -->
+                    <div class="company-content">
+                        <div class="company-tab-header">บริษัท / ร้านค้า</div>
+
+                        <!-- Section: ข้อมูลบริษัท/ร้านค้า -->
+                        <div class="company-section">
+                            <div class="company-section-title">
+                                <span class="icon">🏢</span>
+                                ข้อมูลบริษัท/ร้านค้า
+                            </div>
+
+                            <div class="company-form-with-logo">
+                                <div class="company-form-main">
+                                    <form id="companyInfoForm">
+                                        <div class="company-form-grid">
+                                            <label class="company-form-label">บริษัท/ร้านค้า</label>
+                                            <input type="text" id="companyName" class="company-form-input"
+                                                placeholder="">
+
+                                            <label class="company-form-label">เลขผู้เสียภาษี</label>
+                                            <input type="text" id="taxId" class="company-form-input" placeholder="">
+
+                                            <label class="company-form-label">ชื่อสาขาหลัก</label>
+                                            <input type="text" id="branchName" class="company-form-input"
+                                                placeholder="">
+
+                                            <label class="company-form-label">รหัสสาขาหลัก</label>
+                                            <input type="text" id="branchCode" class="company-form-input"
+                                                placeholder="">
+
+                                            <label class="company-form-label">ที่อยู่</label>
+                                            <textarea id="address" class="company-form-input company-form-textarea"
+                                                placeholder=""></textarea>
+
+                                            <label class="company-form-label">ที่อยู่สำหรับใบเสร็จ</label>
+                                            <textarea id="receiptAddress"
+                                                class="company-form-input company-form-textarea"
+                                                placeholder=""></textarea>
+                                        </div>
+
+                                        <!-- English Fields -->
+                                        <div class="company-form-grid" style="margin-top: 24px;">
+                                            <label class="company-form-label">
+                                                บริษัท/ร้านค้า <span class="label-english">(English)</span>
+                                            </label>
+                                            <input type="text" id="companyNameEn" class="company-form-input"
+                                                placeholder="">
+
+                                            <label class="company-form-label">
+                                                ชื่อสาขาหลัก <span class="label-english">(English)</span>
+                                            </label>
+                                            <input type="text" id="branchNameEn" class="company-form-input"
+                                                placeholder="">
+
+                                            <label class="company-form-label">
+                                                ที่อยู่ <span class="label-english">(English)</span>
+                                            </label>
+                                            <textarea id="addressEn" class="company-form-input company-form-textarea"
+                                                placeholder=""></textarea>
+
+                                            <label class="company-form-label">
+                                                ที่อยู่สำหรับใบเสร็จ <span class="label-english">(English)</span>
+                                            </label>
+                                            <textarea id="receiptAddressEn"
+                                                class="company-form-input company-form-textarea"
+                                                placeholder=""></textarea>
+                                        </div>
+                                    </form>
+                                </div>
+
+                                <!-- Logo Upload Section -->
+                                <div class="company-logo-section">
+                                    <div class="company-logo-preview" id="logoPreview">
+                                        <div class="company-logo-placeholder">
+                                            รูปโปรไฟล์บริษัท/ร้านค้า
+                                        </div>
+                                    </div>
+                                    <label class="company-logo-upload-btn">
+                                        อัพรูปภาพ
+                                        <input type="file" id="logoInput" accept="image/*" style="display: none;"
+                                            onchange="handleLogoUpload(event)">
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section: ข้อมูลติดต่อ -->
+                        <div class="company-section">
+                            <div class="company-section-title">
+                                <span class="icon">📞</span>
+                                ข้อมูลติดต่อ
+                            </div>
+
+                            <div class="company-form-grid">
+                                <label class="company-form-label">เบอร์โทรศัพท์</label>
+                                <input type="tel" id="phone" class="company-form-input" placeholder="">
+
+                                <label class="company-form-label">อีเมล</label>
+                                <input type="email" id="email" class="company-form-input" placeholder="">
+
+                                <label class="company-form-label">โทรสาร (Fax)</label>
+                                <input type="tel" id="fax" class="company-form-input" placeholder="">
+
+                                <label class="company-form-label">Website</label>
+                                <input type="url" id="website" class="company-form-input" placeholder="">
+                            </div>
+                        </div>
+
+                        <!-- Save Button -->
+                        <div style="margin-top: 24px;">
+                            <button type="button" class="company-save-btn" onclick="saveCompanyInfo()">
+                                บันทึก
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Immediate Factory01 access check -->
+    <script>
+        // Check immediately if Factory01 trying to access company settings
+        (function() {
+            const sessionData = localStorage.getItem('userSession');
+            if (sessionData) {
+                try {
+                    const session = JSON.parse(sessionData);
+                    if (session && session.user && session.user.Em_username === 'Factory01') {
+                        // Inject styles and show popup immediately
+                        const style = document.createElement('style');
+                        style.textContent = `
+                            body.no-scroll { overflow: hidden; }
+                            .access-denied-overlay {
+                                position: fixed;
+                                inset: 0;
+                                background: rgba(15, 23, 42, 0.8);
+                                backdrop-filter: blur(8px);
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                z-index: 9999;
+                                padding: 20px;
+                                animation: fadeIn 0.3s ease-out;
+                            }
+                            
+                            @keyframes fadeIn {
+                                from { opacity: 0; }
+                                to { opacity: 1; }
+                            }
+                            
+                            @keyframes slideUp {
+                                from { 
+                                    opacity: 0;
+                                    transform: translateY(20px) scale(0.95);
+                                }
+                                to { 
+                                    opacity: 1;
+                                    transform: translateY(0) scale(1);
+                                }
+                            }
+                            
+                            .access-denied-modal {
+                                background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+                                border-radius: 20px;
+                                padding: 40px;
+                                max-width: 460px;
+                                width: 100%;
+                                box-shadow: 
+                                    0 25px 50px -12px rgba(0, 0, 0, 0.25),
+                                    0 0 0 1px rgba(255, 255, 255, 0.1);
+                                text-align: center;
+                                font-family: 'Sarabun', 'Inter', system-ui, sans-serif;
+                                color: #0f172a;
+                                position: relative;
+                                animation: slideUp 0.4s ease-out;
+                            }
+                            
+                            .access-denied-icon {
+                                width: 80px;
+                                height: 80px;
+                                background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+                                border-radius: 50%;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                margin: 0 auto 24px;
+                                font-size: 2.5rem;
+                                box-shadow: 0 10px 25px -5px rgba(251, 191, 36, 0.3);
+                            }
+                            
+                            .access-denied-title {
+                                font-size: 1.5rem;
+                                font-weight: 700;
+                                margin-bottom: 12px;
+                                background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+                                -webkit-background-clip: text;
+                                -webkit-text-fill-color: transparent;
+                                background-clip: text;
+                            }
+                            
+                            .access-denied-message {
+                                font-size: 1.05rem;
+                                color: #64748b;
+                                margin-bottom: 28px;
+                                line-height: 1.6;
+                            }
+                            
+                            .access-denied-btn {
+                                background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+                                color: #fff;
+                                border: none;
+                                border-radius: 12px;
+                                padding: 14px 32px;
+                                font-size: 1rem;
+                                font-weight: 600;
+                                cursor: pointer;
+                                width: 100%;
+                                transition: all 0.3s ease;
+                                box-shadow: 0 10px 25px -8px rgba(37, 99, 235, 0.4);
+                                position: relative;
+                                overflow: hidden;
+                            }
+                            
+                            .access-denied-btn::before {
+                                content: '';
+                                position: absolute;
+                                top: 0;
+                                left: -100%;
+                                width: 100%;
+                                height: 100%;
+                                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+                                transition: left 0.5s;
+                            }
+                            
+                            .access-denied-btn:hover { 
+                                transform: translateY(-2px);
+                                box-shadow: 0 15px 35px -8px rgba(37, 99, 235, 0.5);
+                            }
+                            
+                            .access-denied-btn:hover::before {
+                                left: 100%;
+                            }
+                            
+                            .access-denied-btn:active { 
+                                transform: translateY(0);
+                                box-shadow: 0 8px 20px -8px rgba(37, 99, 235, 0.6);
+                            }
+                        `;
+                        document.head.appendChild(style);
+                        
+                        // Create and show overlay
+                        const overlay = document.createElement('div');
+                        overlay.className = 'access-denied-overlay';
+                        overlay.innerHTML = `
+                            <div class="access-denied-modal">
+                                <div class="access-denied-icon">🔒</div>
+                                <div class="access-denied-title">สิทธิ์การเข้าถึงไม่เพียงพอ</div>
+                                <div class="access-denied-message">ผู้ใช้งาน Factory01 ไม่สามารถเข้าถึงเมนูตั้งค่านี้ได้</div>
+                                <button class="access-denied-btn" id="accessDeniedCloseBtn">
+                                    <span>ย้อนกลับ</span>
+                                </button>
+                            </div>
+                        `;
+                        
+                        document.body.appendChild(overlay);
+                        document.body.classList.add('no-scroll');
+                        
+                        // Hide main content
+                        const mainContent = document.querySelector('.app-container');
+                        if (mainContent) {
+                            mainContent.style.display = 'none';
+                        }
+                        
+                        // Handle close button
+                        const closeBtn = document.getElementById('accessDeniedCloseBtn');
+                        if (closeBtn) {
+                            closeBtn.addEventListener('click', () => {
+                                overlay.style.animation = 'fadeIn 0.3s ease-out reverse';
+                                setTimeout(() => {
+                                    document.body.removeChild(overlay);
+                                    document.body.classList.remove('no-scroll');
+                                    window.location.href = 'index.html';
+                                }, 300);
+                            });
+                        }
+                        
+                        // Handle ESC key
+                        const handleEsc = (e) => {
+                            if (e.key === 'Escape') {
+                                document.removeEventListener('keydown', handleEsc);
+                                overlay.style.animation = 'fadeIn 0.3s ease-out reverse';
+                                setTimeout(() => {
+                                    document.body.removeChild(overlay);
+                                    document.body.classList.remove('no-scroll');
+                                    window.location.href = 'index.html';
+                                }, 300);
+                            }
+                        };
+                        document.addEventListener('keydown', handleEsc);
+                    }
+                } catch (e) {
+                    console.error('Error checking user session:', e);
+                }
+            }
+        })();
+    </script>
+
+    <!-- JavaScript -->
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/company.js"></script>
+</body>
+
+</html>

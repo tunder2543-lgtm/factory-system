@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ข้อมูลส่วนตัว - ระบบส่งมอบสินค้าโรงงาน</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/zort-theme.css">
+    <link rel="stylesheet" href="css/components.css">
+
+    <style>
+        .settings-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            padding: 40px;
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .profile-avatar-large {
+            width: 100px;
+            height: 100px;
+            background: #e5e7eb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: #9ca3af;
+            margin: 0 auto 15px;
+            position: relative;
+            overflow: hidden;
+            /* Ensure image doesn't overflow */
+        }
+
+        .profile-avatar-large img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .edit-avatar-link {
+            font-size: 0.85rem;
+            color: var(--primary-blue);
+            text-decoration: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .settings-section {
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .section-icon {
+            width: 32px;
+            height: 32px;
+            background: #eff6ff;
+            color: var(--primary-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .field-label {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .field-value-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .field-input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid var(--border-medium);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            background: #f9fafb;
+        }
+
+        .field-input:focus {
+            border-color: var(--primary-blue);
+            background: white;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .field-input.editable {
+            background: white;
+        }
+
+        .edit-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 5px;
+            transition: color 0.2s;
+        }
+
+        .edit-btn:hover {
+            color: var(--primary-blue);
+        }
+
+        .read-only-text {
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            flex: 1;
+        }
+
+        .btn-save-container {
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .btn-save {
+            background: #4338ca;
+            color: white;
+            border: none;
+            padding: 12px 40px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-save:hover {
+            background: #3730a3;
+            transform: translateY(-1px);
+        }
+
+        .btn-save:active {
+            transform: translateY(0);
+        }
+
+        .action-link {
+            font-size: 0.85rem;
+            color: var(--primary-blue);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .password-input-wrapper {
+            position: relative;
+            flex: 1;
+        }
+
+        .password-input-wrapper input {
+            width: 100%;
+            padding-right: 40px;
+        }
+
+        .toggle-password-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            padding: 5px;
+            transition: color 0.2s;
+        }
+
+        .toggle-password-btn:hover {
+            color: var(--primary-blue);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-left">
+                    <h1 class="header-title">ข้อมูลส่วนตัว</h1>
+                </div>
+                <div class="header-right">
+                    <div class="user-profile">
+                        <div class="user-avatar" id="userAvatar">U</div>
+                        <div class="user-info">
+                            <div class="user-name" id="userName">ผู้ใช้งาน</div>
+                            <div class="user-role" id="userRole">พนักงานคลังสินค้า</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Container -->
+            <div class="content-container">
+                <div class="settings-container">
+                    <!-- Profile Header -->
+                    <div class="profile-header">
+                        <div class="profile-avatar-large" id="profileLargeAvatar">👤</div>
+                        <input type="file" id="avatarInput" style="display: none;" accept="image/*">
+                        <a class="edit-avatar-link" onclick="document.getElementById('avatarInput').click()">
+                            <span>📝</span> แก้ไขรูปภาพประจำตัว
+                        </a>
+                    </div>
+
+                    <form id="personalInfoForm">
+                        <!-- Personal Info Section -->
+                        <div class="settings-section">
+                            <div class="section-header">
+                                <div class="section-icon">👤</div>
+                                <span>ข้อมูลส่วนตัว</span>
+                            </div>
+
+                            <div class="form-grid">
+                                <div class="field-label">ชื่อผู้ใช้งาน</div>
+                                <div class="field-value-container">
+                                    <input type="text" id="emName" class="field-input editable" value="-" required>
+                                    <button type="button" class="edit-btn"
+                                        onclick="document.getElementById('emName').focus()">✎</button>
+                                </div>
+
+                                <div class="field-label">อีเมล</div>
+                                <div class="field-value-container">
+                                    <input type="email" id="emEmail" class="field-input editable" value="-" required>
+                                    <button type="button" class="edit-btn"
+                                        onclick="document.getElementById('emEmail').focus()">✎</button>
+                                </div>
+
+                                <div class="field-label">Username</div>
+                                <div class="field-value-container">
+                                    <span id="emUsername" class="read-only-text">-</span>
+                                </div>
+
+                                <div class="field-label">รหัสผ่านเดิม</div>
+                                <div class="field-value-container">
+                                    <div class="password-input-wrapper">
+                                        <input type="password" id="oldPassword" class="field-input editable"
+                                            placeholder="กรอกเฉพาะเมื่อต้องการเปลี่ยนรหัสผ่าน">
+                                        <button type="button" class="toggle-password-btn"
+                                            onclick="togglePasswordVisibility('oldPassword')">👁️</button>
+                                    </div>
+                                </div>
+
+                                <div class="field-label">รหัสผ่านใหม่</div>
+                                <div class="field-value-container">
+                                    <div class="password-input-wrapper">
+                                        <input type="password" id="newPassword" class="field-input editable"
+                                            placeholder="กรอกรหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)">
+                                        <button type="button" class="toggle-password-btn"
+                                            onclick="togglePasswordVisibility('newPassword')">👁️</button>
+                                    </div>
+                                </div>
+
+                                <div class="field-label">ยืนยันรหัสผ่านใหม่</div>
+                                <div class="field-value-container">
+                                    <div class="password-input-wrapper">
+                                        <input type="password" id="confirmPassword" class="field-input editable"
+                                            placeholder="กรอกรหัสผ่านใหม่อีกครั้ง">
+                                        <button type="button" class="toggle-password-btn"
+                                            onclick="togglePasswordVisibility('confirmPassword')">👁️</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+
+                        <!-- Save Button -->
+                        <div class="btn-save-container">
+                            <button type="submit" class="btn-save">บันทึก</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Immediate Factory01 access check -->
+    <script>
+        // Check immediately if Factory01 trying to access settings
+        (function() {
+            const sessionData = localStorage.getItem('userSession');
+            if (sessionData) {
+                try {
+                    const session = JSON.parse(sessionData);
+                    if (session && session.user && session.user.Em_username === 'Factory01') {
+                        // Inject styles and show popup immediately
+                        const style = document.createElement('style');
+                        style.textContent = `
+                            body.no-scroll { overflow: hidden; }
+                            .access-denied-overlay {
+                                position: fixed;
+                                inset: 0;
+                                background: rgba(15, 23, 42, 0.8);
+                                backdrop-filter: blur(8px);
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                z-index: 9999;
+                                padding: 20px;
+                                animation: fadeIn 0.3s ease-out;
+                            }
+                            
+                            @keyframes fadeIn {
+                                from { opacity: 0; }
+                                to { opacity: 1; }
+                            }
+                            
+                            @keyframes slideUp {
+                                from { 
+                                    opacity: 0;
+                                    transform: translateY(20px) scale(0.95);
+                                }
+                                to { 
+                                    opacity: 1;
+                                    transform: translateY(0) scale(1);
+                                }
+                            }
+                            
+                            .access-denied-modal {
+                                background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+                                border-radius: 20px;
+                                padding: 40px;
+                                max-width: 460px;
+                                width: 100%;
+                                box-shadow: 
+                                    0 25px 50px -12px rgba(0, 0, 0, 0.25),
+                                    0 0 0 1px rgba(255, 255, 255, 0.1);
+                                text-align: center;
+                                font-family: 'Sarabun', 'Inter', system-ui, sans-serif;
+                                color: #0f172a;
+                                position: relative;
+                                animation: slideUp 0.4s ease-out;
+                            }
+                            
+                            .access-denied-icon {
+                                width: 80px;
+                                height: 80px;
+                                background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+                                border-radius: 50%;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                margin: 0 auto 24px;
+                                font-size: 2.5rem;
+                                box-shadow: 0 10px 25px -5px rgba(251, 191, 36, 0.3);
+                            }
+                            
+                            .access-denied-title {
+                                font-size: 1.5rem;
+                                font-weight: 700;
+                                margin-bottom: 12px;
+                                background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+                                -webkit-background-clip: text;
+                                -webkit-text-fill-color: transparent;
+                                background-clip: text;
+                            }
+                            
+                            .access-denied-message {
+                                font-size: 1.05rem;
+                                color: #64748b;
+                                margin-bottom: 28px;
+                                line-height: 1.6;
+                            }
+                            
+                            .access-denied-btn {
+                                background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+                                color: #fff;
+                                border: none;
+                                border-radius: 12px;
+                                padding: 14px 32px;
+                                font-size: 1rem;
+                                font-weight: 600;
+                                cursor: pointer;
+                                width: 100%;
+                                transition: all 0.3s ease;
+                                box-shadow: 0 10px 25px -8px rgba(37, 99, 235, 0.4);
+                                position: relative;
+                                overflow: hidden;
+                            }
+                            
+                            .access-denied-btn::before {
+                                content: '';
+                                position: absolute;
+                                top: 0;
+                                left: -100%;
+                                width: 100%;
+                                height: 100%;
+                                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+                                transition: left 0.5s;
+                            }
+                            
+                            .access-denied-btn:hover { 
+                                transform: translateY(-2px);
+                                box-shadow: 0 15px 35px -8px rgba(37, 99, 235, 0.5);
+                            }
+                            
+                            .access-denied-btn:hover::before {
+                                left: 100%;
+                            }
+                            
+                            .access-denied-btn:active { 
+                                transform: translateY(0);
+                                box-shadow: 0 8px 20px -8px rgba(37, 99, 235, 0.6);
+                            }
+                        `;
+                        document.head.appendChild(style);
+                        
+                        // Create and show overlay
+                        const overlay = document.createElement('div');
+                        overlay.className = 'access-denied-overlay';
+                        overlay.innerHTML = `
+                            <div class="access-denied-modal">
+                                <div class="access-denied-icon">🔒</div>
+                                <div class="access-denied-title">สิทธิ์การเข้าถึงไม่เพียงพอ</div>
+                                <div class="access-denied-message">ผู้ใช้งาน Factory01 ไม่สามารถเข้าถึงเมนูตั้งค่านี้ได้</div>
+                                <button class="access-denied-btn" id="accessDeniedCloseBtn">
+                                    <span>ย้อนกลับ</span>
+                                </button>
+                            </div>
+                        `;
+                        
+                        document.body.appendChild(overlay);
+                        document.body.classList.add('no-scroll');
+                        
+                        // Hide main content
+                        const mainContent = document.querySelector('.main-container');
+                        if (mainContent) {
+                            mainContent.style.display = 'none';
+                        }
+                        
+                        // Handle close button
+                        const closeBtn = document.getElementById('accessDeniedCloseBtn');
+                        if (closeBtn) {
+                            closeBtn.addEventListener('click', () => {
+                                overlay.style.animation = 'fadeIn 0.3s ease-out reverse';
+                                setTimeout(() => {
+                                    document.body.removeChild(overlay);
+                                    document.body.classList.remove('no-scroll');
+                                    window.location.href = 'index.html';
+                                }, 300);
+                            });
+                        }
+                        
+                        // Handle ESC key
+                        const handleEsc = (e) => {
+                            if (e.key === 'Escape') {
+                                document.removeEventListener('keydown', handleEsc);
+                                overlay.style.animation = 'fadeIn 0.3s ease-out reverse';
+                                setTimeout(() => {
+                                    document.body.removeChild(overlay);
+                                    document.body.classList.remove('no-scroll');
+                                    window.location.href = 'index.html';
+                                }, 300);
+                            }
+                        };
+                        document.addEventListener('keydown', handleEsc);
+                    }
+                } catch (e) {
+                    console.error('Error checking user session:', e);
+                }
+            }
+        })();
+    </script>
+
+    <!-- JavaScript -->
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/settings.js"></script>
+</body>
+
+</html>

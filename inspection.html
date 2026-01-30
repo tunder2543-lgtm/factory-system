@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ตรวจสอบเอกสาร - ระบบส่งมอบสินค้าโรงงาน</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/zort-theme.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/inspection_styles.css">
+
+    <style>
+        /* Zort Theme Overrides */
+        .content-container {
+            max-width: 100% !important;
+            padding: var(--spacing-lg) !important;
+        }
+
+        .zort-header-container {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .zort-breadcrumb {
+            font-size: var(--text-sm);
+            color: var(--primary-blue);
+            margin-bottom: var(--spacing-xs);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .zort-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .zort-title {
+            font-size: var(--text-2xl);
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Action Bar */
+        .action-bar {
+            display: flex;
+            gap: var(--spacing-sm);
+            flex-wrap: wrap;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .btn-group {
+            position: relative;
+            display: inline-flex;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            z-index: 1000;
+            display: none;
+            min-width: 160px;
+            padding: 8px 0;
+            margin-top: 4px;
+            font-size: var(--text-sm);
+            text-align: left;
+            background-color: white;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 6px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            display: block;
+            width: 100%;
+            padding: 8px 16px;
+            clear: both;
+            font-weight: 400;
+            color: var(--text-primary);
+            text-align: inherit;
+            white-space: nowrap;
+            background-color: transparent;
+            border: 0;
+            cursor: pointer;
+            transition: background-color 0.15s;
+        }
+
+        .dropdown-item:hover {
+            background-color: var(--bg-hover);
+        }
+
+        .dropdown-item.text-danger {
+            color: #dc2626;
+        }
+
+        .dropdown-item.text-danger:hover {
+            background-color: #fee2e2;
+        }
+
+        .btn-zort-white {
+            background: white;
+            border: 1px solid var(--border-medium);
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: var(--text-sm);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-zort-white:hover {
+            background: var(--bg-hover);
+            border-color: var(--border-medium);
+        }
+
+        /* Status Cards */
+        .status-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+            /* max-width removed to allow full width */
+        }
+
+        .zort-status-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px 20px;
+            /* Reduced vertical padding */
+            box-shadow: var(--shadow-sm);
+            /* Removed min-height */
+            display: flex;
+            flex-direction: row;
+            /* Horizontal layout */
+            align-items: center;
+            /* Vertically center items */
+            justify-content: space-between;
+        }
+
+        /* Wrapper div for label and pill */
+        .zort-status-card>div:last-child {
+            text-align: right;
+            width: 100%;
+        }
+
+        .card-icon-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+        }
+
+        .icon-payment {
+            background: #e0f2fe;
+            color: #0284c7;
+        }
+
+        .icon-transfer {
+            background: #e0e7ff;
+            color: #4338ca;
+        }
+
+        .icon-shipping {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .card-label {
+            font-size: var(--text-sm);
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-align: right;
+            margin-bottom: 8px;
+            /* Increased margin */
+        }
+
+        .card-status-pill {
+            display: inline-block;
+            padding: 8px 20px;
+            /* Increased padding */
+            border-radius: 24px;
+            font-size: 1.1rem;
+            /* Increased font size */
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .pill-success {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .pill-warning {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .pill-info {
+            background: #e0f2fe;
+            color: #0284c7;
+        }
+
+        .pill-error {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .doc-info h1 {
+            font-size: var(--text-3xl);
+            font-weight: 700;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .doc-meta {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-md);
+        }
+
+        .meta-item {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+        }
+
+        .meta-item strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <!-- Sidebar -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-left">
+                    <button class="btn btn-secondary" onclick="handleBack()">
+                        <span>← กลับ</span>
+                    </button>
+                </div>
+                <div class="header-right">
+                    <div class="user-profile">
+                        <div class="user-avatar" id="userAvatar">U</div>
+                        <div class="user-info">
+                            <div class="user-name" id="userName">ผู้ใช้งาน</div>
+                            <div class="user-role" id="userRole">พนักงานคลังสินค้า</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="logout()">
+                        <span>ออกจากระบบ</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Container -->
+            <div class="content-container">
+                <div class="inspection-container" id="inspectionContainer">
+                    <!-- Loading State -->
+                    <div style="text-align: center; padding: 3rem;">
+                        <div class="spinner" style="margin: 0 auto 1rem;"></div>
+                        <p style="color: var(--text-muted);">กำลังโหลดข้อมูล...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/inspection_functions.js"></script>
+    <script src="js/inspection_approval.js"></script>
+    <script src="js/inspection.js"></script>
+</body>
+
+</html>

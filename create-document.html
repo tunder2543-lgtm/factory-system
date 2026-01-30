@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สร้างเอกสารใหม่ - ระบบส่งมอบสินค้าโรงงาน</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/zort-theme.css">
+    <link rel="stylesheet" href="css/components.css">
+
+    <style>
+        /* Modern reset and base styles */
+        :root {
+            --input-bg: #ffffff;
+            --input-border: #e2e8f0;
+            --input-focus: #3b82f6;
+            --bg-page: #f8fafc;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.05) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        .form-section {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-lg);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow:
+                0 4px 6px -1px rgba(0, 0, 0, 0.05),
+                0 10px 15px -3px rgba(0, 0, 0, 0.05),
+                inset 0 0 20px rgba(255, 255, 255, 0.5);
+            transition: transform 0.3s ease;
+        }
+
+        .form-section:hover {
+            transform: translateY(-2px);
+            box-shadow:
+                0 10px 25px -5px rgba(0, 0, 0, 0.05),
+                0 8px 10px -6px rgba(0, 0, 0, 0.01);
+        }
+
+        .form-section h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 2px solid transparent;
+            background-image: linear-gradient(to right, var(--primary-blue), var(--primary-blue-dark));
+            background-position: bottom left;
+            background-size: 50px 3px;
+            background-repeat: no-repeat;
+            color: var(--text-primary);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-xl);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: relative;
+        }
+
+        .form-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-left: 4px;
+        }
+
+        .form-label.required::after {
+            content: ' *';
+            color: var(--status-error);
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            padding: 12px 16px;
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            background: var(--input-bg);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-input:hover,
+        .form-select:hover,
+        .form-textarea:hover {
+            border-color: #cbd5e1;
+            transform: translateY(-1px);
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+            transform: translateY(-1px);
+        }
+
+        /* Readonly input style */
+        .form-input[readonly] {
+            background-color: #f8fafc;
+            border-color: #e2e8f0;
+            color: #64748b;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none !important;
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* Custom Select Styling */
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+        }
+
+        /* Items Table Styling */
+        .items-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+            margin-top: var(--spacing-md);
+        }
+
+        .items-table th {
+            padding: 16px;
+            text-align: left;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+            border: none;
+        }
+
+        /* Corner radius for header */
+        .items-table thead tr th:first-child {
+            border-top-left-radius: 12px;
+            border-bottom-left-radius: 12px;
+        }
+
+        .items-table thead tr th:last-child {
+            border-top-right-radius: 12px;
+            border-bottom-right-radius: 12px;
+        }
+
+        .items-table td {
+            padding: 16px;
+            text-align: left;
+            border: none;
+            background: white;
+            transition: all 0.2s ease;
+            vertical-align: middle;
+        }
+
+        /* Row hover effect */
+        .items-table tbody tr {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .items-table tbody tr:hover td {
+            background: #fff;
+            transform: scale(1.02);
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 10;
+        }
+
+        /* First and Last cell rounding for rows */
+        .items-table tbody tr td:first-child {
+            border-top-left-radius: 12px;
+            border-bottom-left-radius: 12px;
+        }
+
+        .items-table tbody tr td:last-child {
+            border-top-right-radius: 12px;
+            border-bottom-right-radius: 12px;
+        }
+
+        /* Custom Searchable Dropdown */
+        .custom-select-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .custom-select-trigger {
+            padding: 12px 16px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .custom-select-trigger:hover {
+            border-color: #cbd5e1;
+            transform: translateY(-1px);
+        }
+
+        .custom-select-trigger.active {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        .custom-select-options {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+            z-index: 100;
+            display: none;
+            max-height: 250px;
+            overflow-y: auto;
+            padding: 8px;
+            animation: slideInUp 0.2s ease-out;
+        }
+
+        .custom-select-options.show {
+            display: block;
+        }
+
+        .search-box {
+            padding: 8px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary-blue);
+        }
+
+        .option-item {
+            padding: 10px 12px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.1s;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+
+        .option-item:hover {
+            background: #f1f5f9;
+            color: var(--primary-blue);
+        }
+
+        .option-item.selected {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary-blue);
+            font-weight: 600;
+        }
+
+        .no-results {
+            padding: 12px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Enhanced Dropdown Item Styles */
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-bottom: 4px;
+        }
+
+        .option-item:hover {
+            background: rgba(59, 130, 246, 0.05);
+            transform: translateX(4px);
+        }
+
+        .option-item.selected {
+            background: rgba(59, 130, 246, 0.1);
+            border-left: 3px solid var(--primary-blue);
+        }
+
+        .avatar-mini {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-dark) 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.2);
+        }
+
+        .option-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            overflow: hidden;
+        }
+
+        .option-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+        }
+
+        .option-role {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Custom Button Styling */
+        .btn-modern {
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-remove {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: #fee2e2;
+            color: #ef4444;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .btn-remove:hover {
+            background: #ef4444;
+            color: white;
+            transform: rotate(90deg);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <!-- Sidebar -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-left">
+                    <button class="btn btn-secondary" onclick="history.back()">
+                        <span>← กลับ</span>
+                    </button>
+                </div>
+                <div class="header-right">
+                    <div class="user-profile">
+                        <div class="user-avatar" id="userAvatar">U</div>
+                        <div class="user-info">
+                            <div class="user-name" id="userName">ผู้ใช้งาน</div>
+                            <div class="user-role" id="userRole">พนักงานคลังสินค้า</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="logout()">
+                        <span>ออกจากระบบ</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Container -->
+            <div class="content-container">
+                <h1 style="font-size: var(--text-3xl); font-weight: 700; margin-bottom: var(--spacing-xl);">
+                    สร้างเอกสารส่งมอบสินค้าใหม่
+                </h1>
+
+                <form id="createDocForm">
+                    <!-- Document Info Section -->
+                    <div class="form-section">
+                        <h3>ข้อมูลเอกสาร</h3>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label required">เลขที่เอกสาร</label>
+                                <input type="text" class="form-input" id="docNumber" readonly
+                                    style="background: #f1f5f9; cursor: not-allowed;">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label required">วันที่ส่งมอบ</label>
+                                <input type="date" class="form-input" id="deliveryDate" readonly
+                                    style="background: #f1f5f9; cursor: not-allowed;">
+                            </div>
+                        </div>
+
+
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label required">ผู้ส่ง</label>
+                                <input type="text" class="form-input" id="senderName" readonly
+                                    style="background: #f1f5f9; cursor: not-allowed;">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label required">ผู้รับ</label>
+                                <div style="display: flex; gap: 8px; align-items: center;">
+                                    <div style="flex: 1; position: relative;">
+                                        <div id="receiverSelectDiv">
+                                            <div class="custom-select-container" id="customReceiverSelect">
+                                                <div class="custom-select-trigger" id="selectTrigger"
+                                                    onclick="toggleDropdown()">
+                                                    <span id="selectedReceiver">เลือกผู้รับ...</span>
+                                                    <span style="font-size: 0.8rem; opacity: 0.5;">▼</span>
+                                                </div>
+                                                <div class="custom-select-options" id="selectOptions">
+                                                    <div class="search-box">
+                                                        <input type="text" id="receiverSearch"
+                                                            placeholder="ค้นหารายชื่อ..."
+                                                            onclick="event.stopPropagation()">
+                                                    </div>
+                                                    <div id="optionsList">
+                                                        <!-- Options will be populated here -->
+                                                    </div>
+                                                </div>
+                                                <input type="hidden" id="receiverSelect" required>
+                                            </div>
+                                        </div>
+                                        <div id="receiverInputDiv" style="display: none;">
+                                            <input type="text" class="form-input" id="receiverInput"
+                                                placeholder="พิมพ์ชื่อผู้รับ">
+                                        </div>
+                                    </div>
+                                    <button type="button" id="toggleReceiverBtn" onclick="toggleManualReceiver()"
+                                        style="width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--border-medium); background: white; cursor: pointer; font-size: 1.2rem; transition: all 0.2s;"
+                                        title="พิมพ์เอง">
+                                        ✏️
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">หมายเหตุเพิ่มเติม</label>
+                            <textarea class="form-textarea" id="additionalNote"
+                                placeholder="ระบุหมายเหตุ (ถ้ามี)"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Items Section -->
+                    <div class="form-section">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-lg);">
+                            <h3
+                                style="margin-bottom: 0; border: none; padding: 0; background: none; color: var(--text-primary);">
+                                รายการสินค้า</h3>
+                        </div>
+
+                        <table class="items-table" id="itemsTable" style="margin-top: 0;">
+                            <thead>
+                                <tr
+                                    style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                                    <th style="width: 6%; text-align: center; border-radius: 8px 0 0 0;">เลือก</th>
+                                    <th style="width: 28%;">ชื่อสินค้า *</th>
+                                    <th style="width: 12%; text-align: center;">จำนวน *</th>
+                                    <th style="width: 12%; text-align: center;">หน่วยเรียก</th>
+                                    <th style="width: 20%; text-align: center;">พนักงาน</th>
+                                    <th style="width: 14%; text-align: center;">รวม</th>
+                                    <th style="width: 8%; text-align: center; border-radius: 0 8px 0 0;">ลบ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="itemsTableBody">
+                                <!-- Rows will be added here by JS -->
+                            </tbody>
+                        </table>
+
+                        <button type="button" onclick="addNewRow()" class="btn-modern"
+                            style="margin-top: 16px; background: white; color: var(--primary-blue); border: 1px solid var(--primary-blue); box-shadow: none;">
+                            + เพิ่มสินค้า
+                        </button>
+                    </div>
+
+                    <!-- Submit Buttons -->
+                    <div style="display: flex; gap: var(--spacing-md); justify-content: flex-end;">
+                        <button type="button" class="btn btn-secondary" onclick="history.back()">
+                            ยกเลิก
+                        </button>
+                        <button type="submit" class="btn btn-success">
+                            บันทึกเอกสาร
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/create-document.js"></script>
+</body>
+
+</html>

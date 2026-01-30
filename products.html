@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สินค้า - ระบบจัดการโรงงาน</title>
+    <link rel="stylesheet" href="css/zort-theme.css">
+    <link rel="stylesheet" href="css/inspection_styles.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/products.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+
+<body class="glass-theme">
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="products-header">
+                <div class="header-title-group">
+                    <h1>สินค้า</h1>
+                    <div class="header-subtitle">
+                        <span>จำนวน 0 รายการ</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" style="background: white; border: 1px solid #e2e8f0;">
+                        <span>📥</span> นำเข้าไฟล์ (Excel)
+                    </button>
+                    <button class="btn btn-primary">
+                        <span>+</span> เพิ่มสินค้าใหม่
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-section">
+                <div class="search-row">
+                    <div class="search-group">
+                        <div class="search-bar" style="max-width: none; flex: 1;">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" class="search-input" placeholder="ค้นหา">
+                        </div>
+                        <a href="#" class="advanced-search-link">ค้นหาขั้นสูง</a>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <!-- Right side actions removed -->
+                    </div>
+                </div>
+
+                <div class="tab-nav">
+                    <button class="tab-btn active">ทั้งหมด</button>
+                    <button class="tab-btn">เปิดใช้งาน</button>
+                    <button class="tab-btn">ปิดใช้งาน</button>
+                </div>
+            </div>
+
+            <!-- Table Section -->
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th width="40" class="text-center">#</th>
+                            <th width="40" class="text-center"><input type="checkbox"></th>
+                            <th width="120">รหัส</th>
+                            <th>ชื่อสินค้า</th>
+                            <th width="100" class="text-right">ราคาซื้อ</th>
+                            <th width="100" class="text-right">ราคาขาย</th>
+                            <th width="80" class="text-center">คงเหลือ</th>
+                            <th width="80" class="text-center">พร้อมขาย</th>
+                            <th width="120" class="text-center">Marketplace</th>
+                            <th width="40" class="text-center"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTableBody">
+                        <!-- Data will be rendered by products.js -->
+                    </tbody>
+                </table>
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <div class="empty-state-icon">📦</div>
+                    <p class="empty-state-text">ยังไม่มีข้อมูลสินค้า</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/products.js"></script>
+</body>
+
+</html>

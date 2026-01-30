@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เอกสารส่งมอบสินค้า - ระบบส่งมอบสินค้าโรงงาน</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/zort-theme.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <!-- Sidebar -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-left">
+                    <h1 class="header-title">เอกสารส่งมอบสินค้า</h1>
+                </div>
+                <div class="header-right">
+                    <div class="user-profile">
+                        <div class="user-avatar" id="userAvatar">U</div>
+                        <div class="user-info">
+                            <div class="user-name" id="userName">ผู้ใช้งาน</div>
+                            <div class="user-role" id="userRole">พนักงานคลังสินค้า</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="logout()">
+                        <span>ออกจากระบบ</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Container -->
+            <div class="content-container">
+                <!-- Page Header -->
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-xl);">
+                    <div>
+                        <h2 style="font-size: var(--text-2xl); font-weight: 600; margin-bottom: 0.5rem;">
+                            รายการเอกสารทั้งหมด
+                        </h2>
+                        <p style="color: var(--text-muted);">
+                            จำนวน <span id="totalCount">0</span> รายการ
+                        </p>
+                    </div>
+                    <button class="btn btn-primary" onclick="navigateTo('create-document.html')">
+                        <span>+ สร้างเอกสารใหม่</span>
+                    </button>
+                </div>
+
+                <!-- Search Row -->
+                <div class="search-row"
+                    style="display: flex; align-items: center; gap: var(--spacing-md); margin-bottom: var(--spacing-md);">
+                    <!-- Rounded Search Bar -->
+                    <div class="search-bar-rounded" style="flex: 1; max-width: 500px; position: relative;">
+                        <span class="search-icon"
+                            style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-muted);">🔍</span>
+                        <input type="text" class="search-input-rounded" id="searchInput"
+                            placeholder="เลขรายการขาย ชื่อลูกค้า ช่องทางการขาย และอื่นๆ"
+                            style="width: 100%; padding: 12px 16px 12px 44px; border: 1px solid var(--border-medium); border-radius: 50px; font-size: var(--text-base); outline: none; transition: all var(--transition-base);">
+                    </div>
+
+                    <!-- Advanced Search Link -->
+                    <a href="#" class="advanced-search-link" onclick="toggleAdvancedSearch()"
+                        style="color: var(--primary-blue); font-size: var(--text-sm); text-decoration: none; white-space: nowrap;">
+                        ค้นหาขั้นสูง
+                    </a>
+
+                    <!-- Spacer -->
+                    <div style="flex: 1;"></div>
+
+                    <!-- Filter Button -->
+                    <button class="filter-btn" onclick="toggleFilterPanel()"
+                        style="display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: var(--bg-hover); border: 1px solid var(--border-medium); border-radius: var(--radius-md); cursor: pointer; font-size: var(--text-sm); color: var(--text-secondary);">
+                        <span>🔽</span>
+                        <span>โหมด</span>
+                    </button>
+                </div>
+
+                <!-- Tab Navigation (Below Search) -->
+                <div class="tab-nav"
+                    style="display: flex; gap: 0; margin-bottom: var(--spacing-lg); border-bottom: 2px solid var(--border-light);">
+                    <button class="tab-btn active" data-status="all" onclick="filterByStatus('all', this)">
+                        ทั้งหมด (<span id="countAll">0</span>)
+                    </button>
+                    <button class="tab-btn" data-status="0" onclick="filterByStatus(0, this)">
+                        รอตรวจสอบ (<span id="countPending">0</span>)
+                    </button>
+                    <button class="tab-btn" data-status="2" onclick="filterByStatus(2, this)">
+                        แก้ไข (<span id="countRE">0</span>)
+                    </button>
+                    <button class="tab-btn" data-status="1" onclick="filterByStatus(1, this)">
+                        สำเร็จ (<span id="countSuccess">0</span>)
+                    </button>
+                </div>
+
+                <!-- Table -->
+                <div class="table-container"
+                    style="background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-lg); overflow: hidden;">
+                    <table class="table" style="margin: 0;">
+                        <thead>
+                            <tr style="background: #f8fafc; border-bottom: 1px solid var(--border-light);">
+                                <th
+                                    style="width: 4%; padding: 14px 16px; text-align: center; font-weight: 500; color: var(--text-secondary);">
+                                    #
+                                </th>
+                                <th
+                                    style="width: 4%; padding: 14px 16px; text-align: center; font-weight: 500; color: var(--text-secondary);">
+                                    <input type="checkbox" id="selectAllCheckbox" onclick="toggleSelectAll(this)">
+                                </th>
+                                <th
+                                    style="width: 12%; padding: 14px 16px; text-align: left; font-weight: 500; color: var(--text-secondary);">
+                                    วันที่
+                                </th>
+                                <th
+                                    style="width: 18%; padding: 14px 16px; text-align: left; font-weight: 500; color: var(--text-secondary);">
+                                    เลขที่เอกสาร
+                                </th>
+                                <th
+                                    style="width: 16%; padding: 14px 16px; text-align: left; font-weight: 500; color: var(--text-secondary);">
+                                    ผู้ส่ง
+                                </th>
+                                <th
+                                    style="width: 16%; padding: 14px 16px; text-align: left; font-weight: 500; color: var(--text-secondary);">
+                                    ผู้รับ
+                                </th>
+                                <th
+                                    style="width: 12%; padding: 14px 16px; text-align: left; font-weight: 500; color: var(--text-secondary);">
+                                    สถานะ
+                                </th>
+                                <th
+                                    style="width: 18%; padding: 14px 16px; text-align: left; font-weight: 500; color: var(--text-secondary);">
+                                    จัดการ
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="deliveryTableBody">
+                            <tr>
+                                <td colspan="8" style="text-align: center; padding: 3rem;">
+                                    <div class="spinner" style="margin: 0 auto 1rem;"></div>
+                                    <p style="color: var(--text-muted);">กำลังโหลดข้อมูล...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination Section -->
+                <div class="pagination-container" style="margin-top: var(--spacing-lg);">
+
+                    <!-- Row 1: Page Numbers -->
+                    <div id="paginationNumbers"
+                        style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: var(--spacing-md);">
+                        <!-- Generated by JS -->
+                    </div>
+
+                    <!-- Row 2: Actions & Info -->
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--spacing-md);">
+                        <!-- Left: Export Button -->
+                        <div class="pagination-left">
+                            <button class="btn btn-secondary" onclick="exportToExcel()"
+                                style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; font-size: var(--text-sm); border: 1px solid var(--border-medium); background: white;">
+                                <span>📄</span> Export to Excel ⌄
+                            </button>
+                        </div>
+
+                        <!-- Right: Items per page & Total -->
+                        <div class="pagination-right"
+                            style="display: flex; align-items: center; gap: var(--spacing-md);">
+                            <span style="color: var(--text-secondary); font-size: var(--text-sm);">
+                                จำนวน <span id="displayedCount">0</span> รายการ | จำนวนต่อหน้า
+                            </span>
+                            <select id="itemsPerPage" onchange="changeItemsPerPage(this.value)"
+                                style="padding: 6px 12px; border: 1px solid var(--border-medium); border-radius: var(--radius-sm); font-size: var(--text-sm); cursor: pointer; background: white;">
+                                <option value="10">10</option>
+                                <option value="20">20</option>
+                                <option value="50">50</option>
+                                <option value="100" selected>100</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/delivery.js"></script>
+</body>
+
+</html>

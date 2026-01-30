@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creator Dashboard | WMS System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Icon Library -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/zort-theme.css"> <!-- Theme for Sidebar -->
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #2563eb;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #334155;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Sidebar Fix for Tailwind Flex Layout */
+        #sidebar-container {
+            /* Ensure the injected sidebar plays nice with Tailwind flex */
+            flex-shrink: 0;
+            width: 280px;
+            /* Standard Zort Sidebar width */
+            /* background: #1e293b; Removed to fix dark border */
+        }
+
+        /* Animations */
+        .ping-animate {
+            animation: shadow-pulse 2s infinite;
+        }
+
+        @keyframes shadow-pulse {
+            0% {
+                box-shadow: 0 0 0 0px rgba(239, 68, 68, 0.4);
+            }
+
+            100% {
+                box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="flex h-screen overflow-hidden">
+
+    <!-- Global Sidebar -->
+    <div id="sidebar-container"></div>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col min-w-0">
+        <!-- Header -->
+        <header
+            class="bg-white border-b border-slate-200 px-8 py-4 flex justify-between items-center shadow-sm z-40 relative">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-800">สรุปงานภาพรวม</h1>
+                <p class="text-xs text-slate-500 mt-1">อัปเดตข้อมูลล่าสุด: <span id="current-time">Loading...</span></p>
+            </div>
+
+            <div class="flex items-center gap-6">
+                <!-- Notification Bell -->
+                <div class="relative">
+                    <button id="btn-noti"
+                        class="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-full transition relative">
+                        <i data-lucide="bell" class="w-6 h-6"></i>
+                        <span id="noti-dot"
+                            class="absolute top-1 right-1 w-3 h-3 bg-red-500 border-2 border-white rounded-full ping-animate"></span>
+                    </button>
+
+                    <!-- Dropdown -->
+                    <div id="noti-dropdown"
+                        class="hidden absolute right-0 mt-4 w-80 bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden transform origin-top-right transition-all z-50">
+                        <div class="bg-slate-50 px-4 py-2 border-b border-slate-100">
+                            <h3 class="text-xs font-bold text-slate-500 uppercase">การแจ้งเตือน (ล่าสุด)</h3>
+                        </div>
+                        <div class="max-h-64 overflow-y-auto" id="noti-list">
+                            <!-- Items inserted via JS -->
+                        </div>
+                        <div class="p-2 text-center border-t border-slate-100">
+                            <button class="text-xs text-blue-600 font-bold hover:underline">ดูทั้งหมด</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Scrollable Content Area -->
+        <div class="flex-1 overflow-y-auto p-8 relative">
+
+            <!-- Background Decoration -->
+            <div class="absolute top-0 left-0 w-full h-48 bg-gradient-to-b from-blue-50/50 to-transparent -z-10"></div>
+
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- Card 1 -->
+                <div class="fade-in bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition group"
+                    style="animation-delay: 0ms;">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-3 bg-amber-50 text-amber-600 rounded-xl group-hover:scale-110 transition">
+                            <i data-lucide="clock" class="w-6 h-6"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-400 bg-slate-50 px-2 py-1 rounded">Action
+                            Required</span>
+                    </div>
+                    <p class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-1">รอยืนยันลายเซ็น (หัวหน้า)
+                    </p>
+                    <div class="flex justify-between items-end">
+                        <h3 class="text-4xl font-bold text-slate-800" id="stat-pending">0</h3>
+                        <span class="text-amber-600 text-xs font-bold flex items-center gap-1">
+                            ⚠️ รออนุมัติ
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="fade-in bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition group"
+                    style="animation-delay: 100ms;">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-3 bg-green-50 text-green-600 rounded-xl group-hover:scale-110 transition">
+                            <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <p class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-1">เซ็นเสร็จสิ้น (เดือนนี้)
+                    </p>
+                    <div class="flex justify-between items-end">
+                        <h3 class="text-4xl font-bold text-slate-800" id="stat-completed">0</h3>
+                        <span class="text-green-600 text-xs font-bold flex items-center gap-1">
+                            +12% จากเดือนก่อน
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="fade-in bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition group"
+                    style="animation-delay: 200ms;">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-3 bg-blue-50 text-blue-600 rounded-xl group-hover:scale-110 transition">
+                            <i data-lucide="file-text" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <p class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-1">เอกสารทั้งหมด</p>
+                    <div class="flex justify-between items-end">
+                        <h3 class="text-4xl font-bold text-slate-800" id="stat-total">0</h3>
+                        <span class="text-slate-400 text-xs font-bold">ใบ</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table Section -->
+            <div class="fade-in bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden"
+                style="animation-delay: 300ms;">
+                <div class="p-6 border-b border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <!-- Moved 'ประวัติการส่งมอบ' here as requested -->
+                    <h3 class="font-bold text-slate-800 flex items-center gap-2 text-lg">
+                        <div class="p-1.5 bg-blue-100 rounded text-blue-600">
+                            <i data-lucide="history" class="w-5 h-5"></i>
+                        </div>
+                        ประวัติการส่งมอบ (Delivery History)
+                    </h3>
+                    <div class="flex gap-2">
+                        <input type="text" id="searchInput" placeholder="ค้นหาเลขที่เอกสาร..."
+                            class="px-4 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 w-64">
+                        <button
+                            class="px-4 py-2 bg-slate-100 text-slate-600 rounded-lg text-sm font-bold hover:bg-slate-200 transition">
+                            Filters
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead
+                            class="bg-slate-50/50 border-b border-slate-100 text-slate-500 text-[11px] uppercase tracking-widest font-semibold">
+                            <tr>
+                                <th class="px-6 py-4">เลขที่เอกสาร / วันที่</th>
+                                <th class="px-6 py-4">ผู้รับ (ปลายทาง)</th>
+                                <th class="px-6 py-4">ประเภท</th>
+                                <th class="px-6 py-4 text-center">สถานะลายเซ็น</th>
+                                <th class="px-6 py-4 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-50 text-sm" id="document-table-body">
+                            <!-- Rows will be injected by JS -->
+                            <tr>
+                                <td colspan="5" class="text-center py-8 text-slate-400">กำลังโหลดข้อมูล...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="p-4 border-t border-slate-100 flex justify-between items-center text-xs text-slate-500">
+                    <span>แสดง 1-5 จาก 50 รายการ</span>
+                    <div class="flex gap-2">
+                        <button class="px-3 py-1 border rounded hover:bg-slate-50 disabled:opacity-50"
+                            disabled>Prev</button>
+                        <button class="px-3 py-1 border rounded hover:bg-slate-50">Next</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Supabase & App Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/sidebar.js"></script> <!-- Generate Sidebar -->
+
+    <script>
+        // Global Data
+        let allDocuments = [];
+
+        // 1. Initialize Icons
+        lucide.createIcons();
+
+        // 2. Set Current Time
+        function updateTime() {
+            const now = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+            document.getElementById('current-time').innerText = now.toLocaleDateString('th-TH', options);
+        }
+        updateTime();
+        setInterval(updateTime, 60000);
+
+        // 3. Fetch Real Data from Supabase
+        async function fetchCreatorDocuments() {
+            const tableBody = document.getElementById('document-table-body');
+            tableBody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-slate-400">กำลังโหลดข้อมูล...</td></tr>';
+
+            try {
+                // Query: Get all docs where creator hasn't signed (Pending_Creator or null signature)
+                // Adjust logic: We want to show bills that NEED creator signature.
+                // Assuming logic: status is 'Pending_Creator' OR creator_signed_at is NULL
+
+                const { data: documents, error } = await supabaseClient
+                    .from('delivery_documents')
+                    .select('*')
+                    .is('creator_signed_at', null) // Filter: Creator hasn't signed
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                allDocuments = documents || []; // Store globally
+                renderDashboard(allDocuments);
+
+            } catch (err) {
+                console.error('Error fetching docs:', err);
+                tableBody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-red-400">เกิดข้อผิดพลาด: ${err.message}</td></tr>`;
+            }
+        }
+
+        // 4. Render Functions
+        function renderDashboard(documents) {
+            const tableBody = document.getElementById('document-table-body');
+            tableBody.innerHTML = ''; // Clear loading state
+
+            if (!documents || documents.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="5" class="text-center py-12 text-slate-400 italic">ไม่มีเอกสารที่รอดำเนินการ</td></tr>';
+                updateStats(0, 0, 0);
+                return;
+            }
+
+            let pendingCount = documents.length; // All fetched are pending for creator
+            let completedCount = 0; // We might need another query for completed stats, but for now focus on the list
+
+            documents.forEach(doc => {
+                // Format Date
+                const dateObj = new Date(doc.created_at);
+                const dateStr = dateObj.toLocaleDateString('th-TH', { day: '2-digit', month: '2-digit', year: '2-digit' });
+                const timeStr = dateObj.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+
+                // Badge Logic (Always 'Pending' for this list)
+                const badgeHTML = `<span class="inline-flex items-center gap-1 bg-amber-100 text-amber-700 px-3 py-1 rounded-full text-[10px] font-bold border border-amber-200">
+                                    <span class="w-1.5 h-1.5 bg-amber-500 rounded-full animate-pulse"></span> รอผู้จัดทำเซ็น
+                                 </span>`;
+
+                // Row HTML
+                const row = `
+                    <tr class="hover:bg-slate-50 transition border-b border-slate-50 last:border-0 group cursor-pointer" onclick="window.location.href='inspection.html?id=${doc.id}'">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="p-2 bg-slate-100 rounded-lg text-slate-500 group-hover:bg-blue-100 group-hover:text-blue-600 transition">
+                                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-slate-800 text-sm group-hover:text-blue-700 transition">${doc.doc_number}</p>
+                                    <p class="text-xs text-slate-400 font-medium">${dateStr} • ${timeStr}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-slate-600 font-medium text-sm">${doc.receiver_name || '-'}</td>
+                        <td class="px-6 py-4"><span class="text-xs font-semibold bg-slate-100 text-slate-600 px-2 py-1 rounded">${doc.bill_type || 'ทั่วไป'}</span></td>
+                        <td class="px-6 py-4 text-center">${badgeHTML}</td>
+                        <td class="px-6 py-4 text-right">
+                            <button class="text-blue-600 hover:text-blue-800 transition text-xs font-bold bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg" onclick="event.stopPropagation(); window.location.href='inspection.html?id=${doc.id}'">
+                                ✍️ เซ็นชื่อ
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                tableBody.insertAdjacentHTML('beforeend', row);
+            });
+
+            // Update Stats UI (Just simple count for now)
+            updateStats(pendingCount, 0, pendingCount);
+
+            // Re-init icons for new elements
+            lucide.createIcons();
+        }
+
+        function updateStats(pending, completed, total) {
+            document.getElementById("stat-pending").innerText = pending;
+            // We don't have completed/total count from this specific query, so for now we can maybe hide or keep placeholder
+            // document.getElementById("stat-completed").innerText = completed;
+            document.getElementById("stat-total").innerText = total;
+        }
+
+        // 5. Notification Logic (Real)
+        async function fetchDailyNotifications() {
+            const list = document.getElementById('noti-list');
+            const dot = document.getElementById('noti-dot');
+
+            try {
+                const today = new Date().toISOString().split('T')[0];
+
+                const { data: notifications, error } = await supabaseClient
+                    .from('delivery_documents')
+                    .select('id, doc_number, status, doc_status_text, updated_at, approved_at')
+                    .gte('updated_at', `${today}T00:00:00`)
+                    .order('updated_at', { ascending: false })
+                    .limit(10);
+
+                if (error) throw error;
+
+                if (!notifications || notifications.length === 0) {
+                    list.innerHTML = '<div class="p-4 text-center text-xs text-slate-400">ไม่มีการแจ้งเตือนวันนี้</div>';
+                    dot.classList.add('hidden');
+                    return;
+                }
+
+                dot.classList.remove('hidden');
+                list.innerHTML = '';
+
+                notifications.forEach(doc => {
+                    let title, msg, type;
+                    const timeAgoStr = timeAgo(doc.updated_at);
+
+                    if (doc.doc_status_text === 'Completed' || doc.status === 1) {
+                        title = 'อนุมัติเรียบร้อย';
+                        msg = `เอกสาร ${doc.doc_number} ได้รับการอนุมัติแล้ว`;
+                        type = 'success';
+                    } else if (doc.status === 2 || doc.doc_number.startsWith('RE')) {
+                        title = 'มีเอกสารตีกลับ/แก้ไข';
+                        msg = `เอกสาร ${doc.doc_number} ต้องการการแก้ไข`;
+                        type = 'error';
+                    } else {
+                        title = 'อัปเดตเอกสาร';
+                        msg = `เอกสาร ${doc.doc_number} มีการเปลี่ยนแปลง`;
+                        type = 'info';
+                    }
+
+                    const colorClass = type === 'success' ? 'bg-green-100 text-green-600' : (type === 'error' ? 'bg-red-100 text-red-600' : 'bg-blue-100 text-blue-600');
+                    const icon = type === 'success' ? 'check' : (type === 'error' ? 'alert-circle' : 'file-text');
+
+                    const item = `
+                        <div class="p-3 border-b border-slate-50 hover:bg-slate-50 cursor-pointer flex gap-3 transition">
+                            <div class="w-8 h-8 rounded-full ${colorClass} flex items-center justify-center flex-shrink-0">
+                                <i data-lucide="${icon}" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-slate-800">${title}</p>
+                                <p class="text-[10px] text-slate-500 mt-0.5 line-clamp-1">${msg}</p>
+                                <p class="text-[9px] text-slate-400 mt-1 flex items-center gap-1">
+                                    <i data-lucide="clock" class="w-2.5 h-2.5"></i> ${timeAgoStr}
+                                </p>
+                            </div>
+                        </div>
+                    `;
+                    list.insertAdjacentHTML('beforeend', item);
+                });
+
+                lucide.createIcons();
+
+            } catch (err) {
+                console.error('Error fetching notifications:', err);
+                list.innerHTML = '<div class="p-4 text-center text-xs text-red-400">โหลดข้อมูลไม่สำเร็จ</div>';
+            }
+        }
+
+        // Helper: Time Ago (Thai)
+        function timeAgo(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const seconds = Math.floor((now - date) / 1000);
+
+            let interval = seconds / 31536000;
+            if (interval > 1) return Math.floor(interval) + " ปีที่แล้ว";
+
+            interval = seconds / 2592000;
+            if (interval > 1) return Math.floor(interval) + " เดือนที่แล้ว";
+
+            interval = seconds / 86400;
+            if (interval > 1) return Math.floor(interval) + " วันที่แล้ว";
+
+            interval = seconds / 3600;
+            if (interval > 1) return Math.floor(interval) + " ชม. ที่แล้ว";
+
+            interval = seconds / 60;
+            if (interval > 1) return Math.floor(interval) + " นาทีที่แล้ว";
+
+            return "เมื่อสักครู่";
+        }
+
+        // Helper: Number Animation
+        function animateValue(id, start, end, duration) {
+            if (start === end) return;
+            const range = end - start;
+            let current = start;
+            const increment = end > start ? 1 : -1;
+            const stepTime = Math.abs(Math.floor(duration / range));
+            const obj = document.getElementById(id);
+            if (!obj) return;
+            const timer = setInterval(function () {
+                current += increment;
+                obj.innerHTML = current;
+                if (current == end) {
+                    clearInterval(timer);
+                }
+            }, stepTime);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchCreatorDocuments();
+            fetchDailyNotifications();
+
+            // Notification Toggle Logic
+            const btn = document.getElementById('btn-noti');
+            const dropdown = document.getElementById('noti-dropdown');
+
+            if (btn && dropdown) {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    dropdown.classList.toggle('hidden');
+                });
+            }
+
+            // Search Filter Logic
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    const term = e.target.value.toLowerCase();
+                    const filtered = allDocuments.filter(doc =>
+                        (doc.doc_number && doc.doc_number.toLowerCase().includes(term)) ||
+                        (doc.receiver_name && doc.receiver_name.toLowerCase().includes(term))
+                    );
+                    renderDashboard(filtered);
+                });
+            }
+
+            // Close when clicking outside
+            document.addEventListener('click', function (event) {
+                if (dropdown && !dropdown.classList.contains('hidden')) {
+                    if (!dropdown.contains(event.target) && event.target !== btn && !btn.contains(event.target)) {
+                        dropdown.classList.add('hidden');
+                    }
+                }
+            });
+        });
+
+    </script>
+</body>
+
+</html>

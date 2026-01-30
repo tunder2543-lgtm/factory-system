@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รายละเอียดผู้ใช้งาน - ระบบส่งมอบสินค้าโรงงาน</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/zort-theme.css">
+    <link rel="stylesheet" href="css/components.css">
+
+    <style>
+        .page-header-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 20px;
+        }
+
+        .btn-danger-outline {
+            border: 1px solid #ef4444;
+            color: #ef4444;
+            background: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-danger-outline:hover {
+            background: #fef2f2;
+        }
+
+        .btn-danger-solid {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn-danger-solid:hover {
+            background: #dc2626;
+        }
+
+        .status-active-lg {
+            background: #dcfce7;
+            color: #166534;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .status-inactive-lg {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .detail-row {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            margin-bottom: 24px;
+            align-items: center;
+        }
+
+        .detail-label {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .detail-value {
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 1rem;
+        }
+
+        .role-select {
+            padding: 8px 12px;
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            width: 300px;
+            font-family: inherit;
+        }
+
+        .section-divider {
+            border-top: 1px solid var(--border-light);
+            margin: 40px 0 20px 0;
+            padding-top: 20px;
+        }
+
+        .permission-preview-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary-blue);
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .permission-icon {
+            background: #eff6ff;
+            color: var(--primary-blue);
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .preview-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .preview-item {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-left">
+                    <div style="display: flex; flex-direction: column;">
+                        <a href="users.html"
+                            style="text-decoration: none; color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 4px;">&lt;
+                            ผู้ใช้งาน</a>
+                        <h1 class="header-title">ผู้ใช้งาน</h1>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button id="toggleStatusBtn" class="btn-danger-solid" onclick="toggleUserStatus()">
+                        ระงับการใช้งาน
+                    </button>
+
+                    <div class="user-profile"
+                        style="margin-left: 20px; border-left: 1px solid var(--border-light); padding-left: 20px;">
+                        <div class="user-avatar" id="userAvatar">U</div>
+                        <div class="user-info">
+                            <div class="user-name" id="userName">ผู้ใช้งาน</div>
+                            <div class="user-role" id="userRole">...</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Container -->
+            <div class="content-container">
+                <div
+                    style="background: white; border-radius: 12px; padding: 40px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+
+                    <!-- Username -->
+                    <div class="detail-row">
+                        <div class="detail-label">Username</div>
+                        <div class="detail-value" id="dispUsername">loading...</div>
+                    </div>
+
+                    <!-- Email (Optional) -->
+                    <div class="detail-row">
+                        <div class="detail-label">อีเมล</div>
+                        <div class="detail-value" id="dispEmail">-</div>
+                    </div>
+
+                    <!-- Name -->
+                    <div class="detail-row">
+                        <div class="detail-label">ชื่อผู้ใช้งาน</div>
+                        <div class="detail-value" id="dispFullname">loading...</div>
+                    </div>
+
+                    <!-- Role Selector -->
+                    <div class="detail-row">
+                        <div class="detail-label">สิทธิ์การใช้งาน</div>
+                        <div class="detail-value">
+                            <select id="roleSelect" class="role-select">
+                                <option value="">-- เลือกสิทธิ์ --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="detail-row">
+                        <div class="detail-label">สถานะ</div>
+                        <div class="detail-value">
+                            <span id="statusBadge" class="status-active-lg">ใช้งานได้</span>
+                        </div>
+                    </div>
+
+                    <!-- Save Button -->
+                    <div class="detail-row">
+                        <div class="detail-label"></div>
+                        <div class="detail-value">
+                            <button class="btn btn-primary" onclick="saveUserChanges()">บันทึก</button>
+                        </div>
+                    </div>
+
+
+                    <!-- Permission Preview (Read-only) -->
+                    <div class="section-divider">
+                        <div class="permission-preview-title">
+                            <div class="permission-icon">🔐</div>
+                            <span>คำนำหน้ารายการ แก้ไข</span>
+                            <span
+                                style="font-size: 0.8rem; font-weight: normal; color: var(--text-muted); margin-left: 8px;">(แสดงตามสิทธิ์ที่เลือก)</span>
+                        </div>
+
+                        <div id="permissionPreview" class="preview-list">
+                            <!-- JS will populate this based on selected role -->
+                            <div class="preview-item">
+                                <div>เข้าถึงข้อมูล</div>
+                                <div>-</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/user_detail.js"></script>
+</body>
+
+</html>

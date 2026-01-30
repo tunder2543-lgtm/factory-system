@@ -1,0 +1,247 @@
+/* ========================================
+   Products Page Specific Styles
+   ======================================== */
+
+.products-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--spacing-xl);
+}
+
+.header-title-group {
+    padding-left: 24px;
+}
+
+.header-title-group h1 {
+    font-size: 1.5rem;
+    margin-bottom: 4px;
+    color: var(--text-primary);
+}
+
+.header-subtitle {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.header-subtitle a {
+    color: var(--primary-blue);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.header-subtitle a:hover {
+    text-decoration: underline;
+}
+
+.header-actions {
+    display: flex;
+    gap: 12px;
+}
+
+/* Filter & Search Section */
+.filter-section {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 24px;
+}
+
+.search-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 20px;
+}
+
+.search-group {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: 1;
+    max-width: 600px;
+}
+
+/* Rounded Search */
+.search-bar {
+    border-radius: 50px !important;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+}
+
+.search-input {
+    border-radius: 50px !important;
+}
+
+.advanced-search-link {
+    color: var(--primary-blue);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.view-switcher {
+    display: flex;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 8px;
+    gap: 4px;
+}
+
+.view-btn {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #64748b;
+    transition: all 0.2s;
+    font-size: 1.1rem;
+}
+
+.view-btn.active {
+    background: white;
+    color: var(--primary-blue);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+/* Tabs Section */
+.tab-nav {
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 0;
+    display: flex;
+    gap: 8px;
+}
+
+/* Table Specifics */
+.table th,
+.table td {
+    vertical-align: middle;
+    padding: 12px 16px;
+    /* Slightly reduced padding */
+    border-bottom: 1px solid #f1f5f9;
+    white-space: nowrap;
+    font-size: 0.85rem;
+    /* Smaller font */
+}
+
+/* Allow Product Name to wrap */
+.table td:nth-child(4) {
+    white-space: normal;
+    min-width: 300px;
+}
+
+.table tr:last-child td {
+    border-bottom: none;
+}
+
+.product-info-cell {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.product-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    font-size: 1.2rem;
+    overflow: hidden;
+}
+
+.product-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    justify-content: center;
+}
+
+.product-name {
+    font-weight: 600;
+    color: var(--primary-blue);
+    font-size: 0.85rem;
+    /* Smaller font */
+    line-height: 1.4;
+    margin-bottom: 2px;
+}
+
+.product-category {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.text-right {
+    text-align: right;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.more-actions-container {
+    position: relative;
+    display: inline-block;
+}
+
+.more-actions-btn {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: all 0.2s;
+    font-size: 1.2rem;
+}
+
+.more-actions-btn:hover {
+    background: #f1f5f9;
+    color: var(--text-primary);
+}
+
+/* Marketplace Status */
+.mp-status {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+}
+
+.mp-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #e2e8f0;
+}
+
+.mp-dot.active {
+    background: #10b981;
+}
+
+/* Status Badges in Table */
+.stock-value {
+    font-weight: 600;
+    color: #f59e0b;
+    /* Orange-ish */
+}
+
+.stock-value.low {
+    color: #ef4444;
+}
+
+.stock-value.ok {
+    color: #10b981;
+}

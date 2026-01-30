@@ -1,0 +1,461 @@
+/* ========================================
+   DL Inspection System V3 - Styles
+   Wide Layout + 3-Way Inspection + RE/TE Preview
+   ======================================== */
+
+/* Wide Inspection Layout - ใช้พื้นที่เต็มหน้าจอ */
+.detail-container.inspection-mode {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 30px !important;
+}
+
+
+/* Inspection Table - 3 Column Inputs */
+.inspection-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.inspection-table thead th {
+    padding: 12px 8px;
+    text-align: left;
+    background: rgba(255, 255, 255, 0.05);
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.inspection-table tbody td {
+    padding: 12px 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    vertical-align: middle;
+}
+
+.inspection-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+/* Quantity Input Fields - 3 Types */
+.qty-input {
+    width: 100%;
+    padding: 8px;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-size: 1rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    pointer-events: auto !important;
+    position: relative;
+    z-index: 10;
+}
+
+.qty-input:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.3);
+    z-index: 20;
+}
+
+/* Passed Input - Green */
+.qty-input.passed {
+    color: #10b981;
+    border-color: rgba(16, 185, 129, 0.3);
+}
+
+.qty-input.passed:focus {
+    border-color: #10b981;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+}
+
+/* Correction Input - Yellow/Orange */
+.qty-input.correction {
+    color: #f59e0b;
+    border-color: rgba(245, 158, 11, 0.3);
+}
+
+.qty-input.correction:focus {
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+}
+
+.qty-input.correction[value]:not([value="0"]) {
+    background: rgba(245, 158, 11, 0.1);
+    font-weight: bold;
+}
+
+/* Damaged Input - Red */
+.qty-input.damaged {
+    color: #ef4444;
+    border-color: rgba(239, 68, 68, 0.3);
+}
+
+.qty-input.damaged:focus {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+}
+
+.qty-input.damaged[value]:not([value="0"]) {
+    background: rgba(239, 68, 68, 0.1);
+    font-weight: bold;
+}
+
+/* Note Input Field */
+.note-input {
+    width: 100%;
+    padding: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+}
+
+.note-input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.note-input:not(:disabled) {
+    border-color: rgba(245, 158, 11, 0.5);
+    background: rgba(245, 158, 11, 0.05);
+}
+
+.note-input:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+}
+
+/* ========================================
+   RE/TE Bill Preview Cards
+   ======================================== */
+
+#reBillsPreviewContainer {
+    margin-top: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.re-preview-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 24px;
+    border-left: 4px solid;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    animation: slideInUp 0.4s ease;
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* RE Card - Correction (Yellow/Orange) */
+.re-preview-card.correction {
+    border-left-color: #f59e0b;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.05) 0%, rgba(255, 255, 255, 0.05) 100%);
+}
+
+.re-preview-card.correction h3 {
+    color: #f59e0b;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 15px 0;
+    font-size: 1.3rem;
+}
+
+/* TE Card - Damaged (Red) */
+.re-preview-card.damaged {
+    border-left-color: #ef4444;
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.05) 0%, rgba(255, 255, 255, 0.05) 100%);
+}
+
+.re-preview-card.damaged h3 {
+    color: #ef4444;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 15px 0;
+    font-size: 1.3rem;
+}
+
+/* Preview Card Info */
+.re-preview-card .doc-info {
+    color: var(--text-secondary);
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.re-preview-card .doc-info strong {
+    color: var(--text-primary);
+}
+
+/* Preview Table */
+.re-preview-card table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.re-preview-card thead {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.re-preview-card thead th {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.re-preview-card tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.re-preview-card tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.re-preview-card tbody tr:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+/* Highlight quantity in preview */
+.re-preview-card.correction tbody td:nth-child(3) {
+    color: #f59e0b;
+    font-weight: bold;
+}
+
+.re-preview-card.damaged tbody td:nth-child(3) {
+    color: #ef4444;
+    font-weight: bold;
+}
+
+/* ========================================
+   Inspection Summary Section
+   ======================================== */
+
+.inspection-summary {
+    margin-top: 30px;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.summary-item {
+    text-align: center;
+    padding: 15px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.summary-item.passed {
+    border-left: 3px solid #10b981;
+}
+
+.summary-item.correction {
+    border-left: 3px solid #f59e0b;
+}
+
+.summary-item.damaged {
+    border-left: 3px solid #ef4444;
+}
+
+.summary-item .label {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.summary-item .value {
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.summary-item.passed .value {
+    color: #10b981;
+}
+
+.summary-item.correction .value {
+    color: #f59e0b;
+}
+
+.summary-item.damaged .value {
+    color: #ef4444;
+}
+
+/* ========================================
+   Approval Actions - Updated
+   ======================================== */
+
+.approval-actions {
+    margin-top: 30px;
+    display: flex;
+    gap: 15px;
+    justify-content: flex-end;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 20px;
+}
+
+.btn-reject {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+    border: 1px solid #ef4444;
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-reject:hover {
+    background: rgba(239, 68, 68, 0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.btn-approve {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    border: none;
+    padding: 12px 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.btn-approve:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+}
+
+.btn-approve:active,
+.btn-reject:active {
+    transform: translateY(0);
+}
+
+/* ========================================
+   Validation Error Highlight
+   ======================================== */
+
+.qty-input.error,
+.note-input.error {
+    border-color: #ef4444 !important;
+    border-width: 2px !important;
+    animation: shake 0.5s ease;
+}
+
+@keyframes shake {
+
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    10%,
+    30%,
+    50%,
+    70%,
+    90% {
+        transform: translateX(-5px);
+    }
+
+    20%,
+    40%,
+    60%,
+    80% {
+        transform: translateX(5px);
+    }
+}
+
+/* ========================================
+   Responsive Design
+   ======================================== */
+
+@media screen and (max-width: 1200px) {
+    .inspection-summary {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .detail-container.inspection-mode {
+        max-width: 100%;
+        padding: 15px;
+    }
+
+    .inspection-table {
+        font-size: 0.85rem;
+    }
+
+    .qty-input {
+        padding: 6px;
+        font-size: 0.9rem;
+    }
+
+    .approval-actions {
+        flex-direction: column;
+    }
+
+    .btn-approve,
+    .btn-reject {
+        width: 100%;
+    }
+}
+
+/* ========================================
+   Loading State for Preview
+   ======================================== */
+
+.re-preview-card.loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.re-preview-card.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 30px;
+    height: 30px;
+    margin: -15px 0 0 -15px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
